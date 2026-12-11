@@ -139,6 +139,7 @@ questions.forEach((q,i)=>{
 function checkAnswers(){
     clearInterval(timerInterval);
     let score=0;
+    let incorrect=0;
     let table="<table><tr><th>سوال</th><th>نتیجه</th><th>پاسخ صحیح</th></tr>";
 
     questions.forEach((q,i)=>{
@@ -150,6 +151,7 @@ function checkAnswers(){
             score++;
             table+=`<tr><td>${i+1}</td><td class="correct">✔️ درست</td><td>${q[2]}</td></tr>`;
         }else{
+            if(selected) incorrect++;
             table+=`<tr><td>${i+1}</td><td class="wrong">❌ غلط</td><td>${q[2]}</td></tr>`;
         }
     });
@@ -167,7 +169,8 @@ function checkAnswers(){
 
     document.getElementById("result").innerHTML=report;
 
-    localStorage.setItem("lastResult",report);
+    try { localStorage.setItem("lastResult",report); } catch {}
+    window.reportMajidiExercise?.('complete', {correct: score, incorrect, score, progress: 100, result: 'finished'});
 }
 
 function printReport(){

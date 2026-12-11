@@ -1,8 +1,9 @@
-function initializeMemoryGame(container, words) {
+function initializeMemoryGame(container, words, report = () => {}) {
     container.innerHTML = '<h2>بازی کارت حافظه</h2><div class="timer">زمان: <span id="time">0</span> ثانیه</div><div class="memory-game" id="memory-board"></div>';
     const memoryBoard = document.getElementById('memory-board');
     let flippedCards = [];
     let matchedPairs = 0;
+    let incorrect = 0;
     let timerInterval;
     let seconds = 0;
 
@@ -51,11 +52,18 @@ function initializeMemoryGame(container, words) {
             card2.style.backgroundColor = '#2ecc71';
             matchedPairs++;
             flippedCards = [];
+            const complete = matchedPairs === words.length / 2;
+            report(complete ? 'complete' : 'progress', {
+                correct: matchedPairs, incorrect, progress: Math.round(200 * matchedPairs / words.length),
+                milestone: 'جفت کارت ' + matchedPairs, ...(complete ? {result: 'finished'} : {}),
+            });
             if (matchedPairs === words.length / 2) {
                 clearInterval(timerInterval);
                 setTimeout(() => alert(`عالی بود! شما در ${seconds} ثانیه بازی را تمام کردید.`), 500);
             }
         } else {
+            incorrect++;
+            report('progress', {correct: matchedPairs, incorrect});
             // جفت اشتباه
             setTimeout(() => {
                 card1.classList.remove('flip');

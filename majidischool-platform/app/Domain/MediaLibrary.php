@@ -20,7 +20,7 @@ final class MediaLibrary
 
     public function __construct(?string $publicRoot = null, ?callable $moveUpload = null)
     {
-        $this->publicRoot = rtrim($publicRoot ?? dirname(__DIR__, 2) . '/public', '/\\');
+        $this->publicRoot = rtrim($publicRoot ?? dirname(__DIR__, 3) . '/public_html', '/\\');
         $this->moveUpload = $moveUpload ?? static fn (string $source, string $destination): bool => move_uploaded_file($source, $destination);
     }
 
@@ -111,6 +111,22 @@ final class MediaLibrary
             throw new RuntimeException('مسیر تصویر انتخاب‌شده معتبر نیست.');
         }
         return $path;
+    }
+
+    public function formImage(int $ownerId, ?string $previousPath, ?string $previousAlt): array
+    {
+        if (($_POST['image_remove'] ?? '') === '1') {
+            return [null, null];
+        }
+        $alt = isset($_POST['image_alt']) ? $this->normalizeAlt((string) $_POST['image_alt']) : $previousAlt;
+        $upload = $_FILES['image_upload'] ?? [];
+        if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $image = $this->upload($ownerId, $upload, $alt ?? '');
+            return [$image['path'], $alt];
+        }
+        $id = (int) ($_POST['image_media_id'] ?? 0);
+        $path = $id ? $this->publicImagePath($id) : $previousPath;
+        return [$path, $path !== null ? $alt : null];
     }
 
     private function normalizeAlt(string $altText): string

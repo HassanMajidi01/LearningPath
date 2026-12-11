@@ -1,4 +1,4 @@
-function initializeListenAndTapGame(containerSelector, lessonId) {
+function initializeListenAndTapGame(containerSelector, lessonId, report = () => {}) {
     const container = typeof containerSelector === 'string' ? document.querySelector(containerSelector) : containerSelector;
     if (!container) return console.error('ListenAndTap: container not found');
 
@@ -16,6 +16,8 @@ function initializeListenAndTapGame(containerSelector, lessonId) {
     let sequence = shuffle(Array.from({length: words.length}, (_,i)=>i)); // which words will be played in what order
     let currentIndex = 0;
     let score = 0;
+    let correct = 0;
+    let incorrect = 0;
     let answeredThisRound = false;
 
     container.innerHTML = `
@@ -66,6 +68,7 @@ function initializeListenAndTapGame(containerSelector, lessonId) {
             // correct
             flash(cell, 'correct');
             score += 1;
+            correct++;
             showFeedback('درست!', true);
         } else {
             // wrong
@@ -77,9 +80,15 @@ function initializeListenAndTapGame(containerSelector, lessonId) {
                 flash(correctCell, 'correct');
             }
             score -= 1;
+            incorrect++;
             showFeedback('اشتباه!', false);
         }
         updateScore();
+        const complete = currentIndex + 1 === sequence.length;
+        report(complete ? 'complete' : 'progress', {correct, incorrect, score,
+            progress: Math.round(100 * (currentIndex + 1) / sequence.length),
+            ...(complete ? {result: 'finished'} : {}),
+        });
         // move to next after short delay (do NOT auto-play the next word)
         setTimeout(() => {
             currentIndex++;
@@ -135,7 +144,7 @@ function initializeListenAndTapGame(containerSelector, lessonId) {
         // If we've finished or not started, initialize sequence & score
         if (!sequence || currentIndex >= sequence.length) {
             sequence = shuffle(Array.from({length: words.length}, (_,i)=>i));
-            currentIndex = 0; score = 0; updateScore();
+            currentIndex = 0; score = 0; correct = 0; incorrect = 0; updateScore();
         }
         // play exactly the current word; student must choose
         if (currentIndex < sequence.length) {

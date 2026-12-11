@@ -1,4 +1,4 @@
-function initializeSentenceScramble(container, initialSentences) {
+function initializeSentenceScramble(container, initialSentences, report = () => {}) {
     // --- متغیرهای وضعیت بازی ---
     let mainSentences = [...initialSentences];
     let reviewSentences = [];
@@ -126,6 +126,7 @@ function initializeSentenceScramble(container, initialSentences) {
             }
         }
         
+        report('progress', {correct: totalCorrect, incorrect: totalIncorrect});
         checkBtn.style.display = 'none';
         continueBtn.style.display = 'block';
     }
@@ -149,6 +150,7 @@ function initializeSentenceScramble(container, initialSentences) {
 
     // --- نمایش صفحه پایانی ---
     function showFinalScreen() {
+        report('complete', {correct: totalCorrect, incorrect: totalIncorrect, progress: 100, result: 'finished'});
         container.innerHTML = `
             <h2>تمرین تمام شد! آفرین!</h2>
             <div class="progress-container"><div class="progress-bar-fill" style="width: 100%;"></div></div>

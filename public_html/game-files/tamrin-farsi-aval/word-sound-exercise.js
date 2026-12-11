@@ -1,7 +1,10 @@
 // Persian/word-sound-exercise.js
 
-function createWordSoundExercise(container, exerciseData) {
+function createWordSoundExercise(container, exerciseData, report = () => {}) {
     let score = 0;
+    let correct = 0;
+    let incorrect = 0;
+    const total = exerciseData.words.filter((word) => word.hasSound === true).length;
     let lastTap = 0;
     const DOUBLE_TAP_DELAY = 300; // ms
 
@@ -65,11 +68,18 @@ function createWordSoundExercise(container, exerciseData) {
         if (hasSound) {
             wordElement.classList.add('correct');
             score++;
+            correct++;
         } else {
             wordElement.classList.add('incorrect');
             score--;
+            incorrect++;
         }
         updateScore();
+        const complete = total > 0 && total === correct;
+        report(complete ? 'complete' : 'progress', {correct, incorrect, score,
+            ...(total ? {progress: Math.round(100 * correct / total)} : {}),
+            ...(complete ? {result: 'finished'} : {}),
+        });
     }
 
     function updateScore() {

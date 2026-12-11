@@ -1,7 +1,7 @@
 <?php $faq = json_decode((string) ($product['faq_json'] ?? '[]'), true) ?: []; ?>
 <section class="section product-section"><div class="shell product-detail">
   <div class="product-gallery">
-    <img src="<?= e($product['cover_path'] ? url('/uploads/' . $product['cover_path']) : url('/assets/default-product.png')) ?>" alt="<?= e($product['name']) ?>" width="760" height="760">
+    <img src="<?= e($product['cover_path'] ? url('/uploads/' . $product['cover_path']) : url('/assets/default-product.png')) ?>" alt="<?= e($product['cover_alt'] ?? $product['name']) ?>" width="760" height="760">
     <?php if (product_has_discount($product)): ?><span class="discount-badge large"><?= fa_num(product_discount_percent($product)) ?>٪ تخفیف</span><?php endif; ?>
   </div>
   <div class="product-summary">

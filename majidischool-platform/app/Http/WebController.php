@@ -476,13 +476,10 @@ final class WebController
             View::render('pages/404', ['title' => 'بازی پیدا نشد'], 404);
             return;
         }
-        if ($game['access_type'] === 'paid') {
-            $user = Auth::requireUser();
-            $allowed = Database::fetch("SELECT id FROM entitlements WHERE user_id = ? AND product_id = ? AND status = 'active' AND (expires_at IS NULL OR expires_at > ?)", [(int) $user['id'], (int) $game['product_id'], now()]);
-            if (!$allowed) {
-                View::render('pages/403', ['title' => 'این بازی نیاز به خرید دارد'], 403);
-                return;
-            }
+        $user = $game['access_type'] === 'free' ? Auth::user() : Auth::requireUser();
+        if (!\Majidi\Domain\Games\GameRuntime::allowed($game, $user)) {
+            View::render('pages/403', ['title' => 'این بازی نیاز به خرید دارد'], 403);
+            return;
         }
         View::render('pages/game', compact('game') + ['title' => $game['title'], 'hideFooter' => true]);
     }
@@ -513,7 +510,8 @@ final class WebController
         Auth::requireRole(['super_admin', 'admin', 'editor']);
         $product = !empty($_GET['id']) ? Database::fetch('SELECT * FROM products WHERE id = ?', [(int) $_GET['id']]) : null;
         $categories = (new Catalog())->categories();
-        View::render('pages/admin', compact('product', 'categories') + ['section' => 'product-form', 'title' => $product ? 'ویرایش محصول' : 'محصول جدید']);
+        $media = (new \Majidi\Domain\MediaLibrary())->all();
+        View::render('pages/admin', compact('product', 'categories', 'media') + ['section' => 'product-form', 'title' => $product ? 'ویرایش محصول' : 'محصول جدید']);
     }
 
     public function adminProductSave(): void
@@ -523,6 +521,15 @@ final class WebController
         $name = trim((string) ($_POST['name'] ?? ''));
         if ($name === '') {
             flash('نام محصول الزامی است.', 'error');
+            Auth::redirect('/admin/products/edit' . ($id ? '?id=' . $id : ''));
+        }
+        $existing = $id ? Database::fetch('SELECT cover_path, cover_alt FROM products WHERE id = ?', [$id]) : null;
+        try {
+            [$imagePath, $imageAlt] = (new \Majidi\Domain\MediaLibrary())->formImage(
+                (int) $actor['id'], $existing['cover_path'] ?? null, $existing['cover_alt'] ?? null
+            );
+        } catch (RuntimeException $error) {
+            flash($error->getMessage(), 'error');
             Auth::redirect('/admin/products/edit' . ($id ? '?id=' . $id : ''));
         }
         $values = [
@@ -543,22 +550,33 @@ final class WebController
         if ($values['compare_price_rial'] !== null && $values['compare_price_rial'] <= $values['price_rial']) {
             $values['compare_price_rial'] = null;
         }
-        if ($id) {
-            Database::execute('UPDATE products SET category_id=?, name=?, slug=?, short_description=?, description_html=?, product_type=?, grade=?, subject=?, designer_names=?, price_rial=?, compare_price_rial=?, status=?, updated_at=? WHERE id=?', [...array_values($values), $id]);
-        } else {
-            Database::execute('INSERT INTO products (category_id,name,slug,short_description,description_html,product_type,grade,subject,designer_names,price_rial,compare_price_rial,status,updated_at,published_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...array_values($values), $values['status'] === 'published' ? now() : null, now()]);
-            $id = (int) Database::pdo()->lastInsertId();
+        $filePath = null;
+        try {
+            Database::transaction(function () use (&$id, &$filePath, $values, $imagePath, $imageAlt, $actor): void {
+                if ($id) {
+                    Database::execute('UPDATE products SET category_id=?, name=?, slug=?, short_description=?, description_html=?, product_type=?, grade=?, subject=?, designer_names=?, price_rial=?, compare_price_rial=?, status=?, updated_at=?, cover_path=?, cover_alt=? WHERE id=?', [...array_values($values), $imagePath, $imageAlt, $id]);
+                } else {
+                    Database::execute('INSERT INTO products (category_id,name,slug,short_description,description_html,product_type,grade,subject,designer_names,price_rial,compare_price_rial,status,updated_at,published_at,created_at,cover_path,cover_alt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...array_values($values), $values['status'] === 'published' ? now() : null, now(), $imagePath, $imageAlt]);
+                    $id = (int) Database::pdo()->lastInsertId();
+                }
+                $filePath = $this->saveProductUpload($id, 'file');
+                $this->audit((int) $actor['id'], 'product.saved', 'product', (string) $id, $values);
+            });
+        } catch (RuntimeException $error) {
+            if ($filePath !== null) {
+                unlink($filePath);
+            }
+            flash($error instanceof \PDOException ? 'ثبت محصول انجام نشد. نامک را بررسی کنید.' : $error->getMessage(), 'error');
+            Auth::redirect('/admin/products/edit' . ($existing ? '?id=' . $id : ''));
         }
-        $this->saveProductUpload($id, 'file');
-        $this->audit((int) $actor['id'], 'product.saved', 'product', (string) $id, $values);
         flash('محصول ذخیره شد.');
         Auth::redirect('/admin/products');
     }
 
-    private function saveProductUpload(int $productId, string $field): void
+    private function saveProductUpload(int $productId, string $field): ?string
     {
         if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
-            return;
+            return null;
         }
         if ($_FILES[$field]['error'] !== UPLOAD_ERR_OK || (int) $_FILES[$field]['size'] > 50 * 1024 * 1024) {
             throw new RuntimeException('فایل محصول معتبر نیست یا بیش از ۵۰ مگابایت است.');
@@ -571,13 +589,23 @@ final class WebController
         }
         $extension = $mime === 'application/pdf' ? 'pdf' : 'zip';
         $stored = $productId . '-' . Security::randomToken(8) . '.' . $extension;
-        $destination = BASE_PATH . '/storage/private/products/' . $stored;
+        $directory = BASE_PATH . '/storage/private/products';
+        if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
+            throw new RuntimeException('پوشه فایل محصول قابل ساخت نیست.');
+        }
+        $destination = $directory . '/' . $stored;
         if (!move_uploaded_file($_FILES[$field]['tmp_name'], $destination)) {
             throw new RuntimeException('ذخیره فایل انجام نشد.');
         }
-        // Keep older files as history, but make the newly uploaded file the active download.
-        Database::execute('UPDATE product_files SET sort_order = sort_order + 1 WHERE product_id = ?', [$productId]);
-        Database::execute('INSERT INTO product_files (product_id, label, private_path, mime_type, file_size, sort_order, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)', [$productId, basename((string) $_FILES[$field]['name']), $stored, $mime, (int) $_FILES[$field]['size'], now()]);
+        try {
+            // A new download becomes active. Earlier versions remain available to administrators.
+            Database::execute('UPDATE product_files SET sort_order = sort_order + 1 WHERE product_id = ?', [$productId]);
+            Database::execute('INSERT INTO product_files (product_id, label, private_path, mime_type, file_size, sort_order, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)', [$productId, basename((string) $_FILES[$field]['name']), $stored, $mime, (int) $_FILES[$field]['size'], now()]);
+        } catch (\Throwable $error) {
+            unlink($destination);
+            throw $error;
+        }
+        return $destination;
     }
 
     public function adminPosts(): void
@@ -592,7 +620,8 @@ final class WebController
         Auth::requireRole(['super_admin', 'admin', 'editor']);
         $post = !empty($_GET['id']) ? Database::fetch('SELECT * FROM posts WHERE id = ?', [(int) $_GET['id']]) : null;
         $categories = Database::all("SELECT * FROM content_categories WHERE status = 'active' ORDER BY name");
-        View::render('pages/admin', compact('post', 'categories') + ['section' => 'post-form', 'title' => $post ? 'ویرایش مقاله' : 'مقاله جدید']);
+        $media = (new \Majidi\Domain\MediaLibrary())->all();
+        View::render('pages/admin', compact('post', 'categories', 'media') + ['section' => 'post-form', 'title' => $post ? 'ویرایش مقاله' : 'مقاله جدید']);
     }
 
     public function adminPostSave(): void
@@ -601,11 +630,20 @@ final class WebController
         $id = (int) ($_POST['id'] ?? 0);
         $title = trim((string) ($_POST['title'] ?? ''));
         $status = in_array($_POST['status'] ?? '', ['draft', 'published', 'scheduled'], true) ? $_POST['status'] : 'draft';
+        $existing = $id ? Database::fetch('SELECT featured_image_path, featured_image_alt FROM posts WHERE id = ?', [$id]) : null;
+        try {
+            [$imagePath, $imageAlt] = (new \Majidi\Domain\MediaLibrary())->formImage(
+                (int) $actor['id'], $existing['featured_image_path'] ?? null, $existing['featured_image_alt'] ?? null
+            );
+        } catch (RuntimeException $error) {
+            flash($error->getMessage(), 'error');
+            Auth::redirect('/admin/posts/edit' . ($id ? '?id=' . $id : ''));
+        }
         $values = [(int) $actor['id'], (int) ($_POST['category_id'] ?? 0) ?: null, $title, slugify((string) ($_POST['slug'] ?: $title)), trim((string) ($_POST['excerpt'] ?? '')), Security::cleanHtml((string) ($_POST['content_html'] ?? '')), $status, $status === 'published' ? ((string) ($_POST['published_at'] ?? '') ?: now()) : null, $status === 'scheduled' ? (string) ($_POST['scheduled_at'] ?? '') : null, trim((string) ($_POST['seo_title'] ?? '')), trim((string) ($_POST['seo_description'] ?? '')), now()];
         if ($id) {
-            Database::execute('UPDATE posts SET author_id=?,category_id=?,title=?,slug=?,excerpt=?,content_html=?,status=?,published_at=?,scheduled_at=?,seo_title=?,seo_description=?,updated_at=? WHERE id=?', [...$values, $id]);
+            Database::execute('UPDATE posts SET author_id=?,category_id=?,title=?,slug=?,excerpt=?,content_html=?,status=?,published_at=?,scheduled_at=?,seo_title=?,seo_description=?,updated_at=?,featured_image_path=?,featured_image_alt=? WHERE id=?', [...$values, $imagePath, $imageAlt, $id]);
         } else {
-            Database::execute('INSERT INTO posts (author_id,category_id,title,slug,excerpt,content_html,status,published_at,scheduled_at,seo_title,seo_description,updated_at,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$values, now()]);
+            Database::execute('INSERT INTO posts (author_id,category_id,title,slug,excerpt,content_html,status,published_at,scheduled_at,seo_title,seo_description,updated_at,created_at,featured_image_path,featured_image_alt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [...$values, now(), $imagePath, $imageAlt]);
             $id = (int) Database::pdo()->lastInsertId();
         }
         $this->audit((int) $actor['id'], 'post.saved', 'post', (string) $id, ['title' => $title, 'status' => $status]);

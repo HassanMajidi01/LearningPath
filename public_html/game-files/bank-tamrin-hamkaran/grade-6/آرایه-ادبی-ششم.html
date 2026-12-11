@@ -58,7 +58,13 @@
             } else {
                 wrong++; alert("ای وای! اشتباه بود. ☹️");
             }
-            currentQ++; loadQuestion();
+            currentQ++;
+            const complete = currentQ === questions.length;
+            window.reportMajidiExercise?.(complete ? 'complete' : 'progress', {
+                correct, incorrect: wrong, score, progress: Math.round(100 * currentQ / questions.length),
+                ...(complete ? {result: 'finished'} : {})
+            });
+            loadQuestion();
         }
         function showResult() {
             document.getElementById('quiz').classList.add('hidden');

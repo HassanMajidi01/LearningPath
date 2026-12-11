@@ -14,11 +14,9 @@ The older deployment notes inside the application describe a different layout.
   `majidischool-platform/.env.example` to an untracked `.env` in that directory.
   Set the environment, URL, database connection, and a new random APP_KEY.
   Create writable runtime storage outside the document root as needed.
-- Run `php majidischool-platform/bin/migrate.php` for the archived migrations.
-  The host's migration directory contains versions 001–004 only. The live games
-  registry uses additional columns including `designer_name`, `activity_type`
-  and `published_at` that are absent from these migration files. Reconcile the
-  missing schema on a new database before using hosted-game registration.
+- Run `php majidischool-platform/bin/migrate.php` before starting the application.
+  Migration 005 reconciles the live-only game registry columns and adds the
+  learning and media workflow. See [learning workflow](majidischool-platform/docs/LEARNING.md).
 - An administrator can be seeded with explicitly supplied
   `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. Keep real payment disabled
   while setting up and use separate test mail and payment credentials if needed.

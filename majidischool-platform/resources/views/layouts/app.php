@@ -25,7 +25,7 @@ $canManage = $viewer && in_array((string) $viewer['role'], ['super_admin', 'admi
   <?php if (Config::get('APP_ENV') === 'staging' || !empty($noindex)): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
   <link rel="icon" href="<?= e(Auth::url('/assets/majidischool-mark.svg?v=2')) ?>" type="image/svg+xml">
   <link rel="preload" href="<?= e(Auth::url('/assets/fonts/Estedad-VF.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="<?= e(Auth::url('/assets/app.css?v=6')) ?>">
+  <link rel="stylesheet" href="<?= e(Auth::url('/assets/app.css?v=7')) ?>">
   <link rel="stylesheet" href="<?= e(Auth::url('/assets/ui-refresh.css?v=7')) ?>">
   <link rel="stylesheet" href="<?= e(Auth::url('/assets/liquid-glass.css?v=1')) ?>">
   <?php if (!empty($jsonLd)): ?><script nonce="<?= e(Security::cspNonce()) ?>" type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script><?php endif; ?>

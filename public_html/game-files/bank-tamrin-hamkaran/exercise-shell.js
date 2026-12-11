@@ -1,3 +1,9 @@
+window.reportMajidiExercise = (type, metrics) => {
+  if (parent !== window && location.pathname.startsWith('/game-runtime/')) {
+    parent.postMessage({ majidiLearning: 1, type, ...metrics }, '*');
+  }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   if (!document.querySelector('link[href*="exercise-shell.css"]')) {
     const stylesheet = document.createElement('link');
@@ -25,5 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
     </a>
     <a class="majidi-exercise-back" href="../index.html">بازگشت به بانک تمرینات</a>
   `;
+  if (parent !== window && location.pathname.startsWith('/game-runtime/')) {
+    dock.querySelector('.majidi-exercise-back').addEventListener('click', (event) => {
+      event.preventDefault();
+      parent.postMessage({ majidiLearning: 1, type: 'collection' }, '*');
+    });
+  }
   document.body.appendChild(dock);
 });

@@ -61,6 +61,7 @@ if ($adminId && !firstId('posts', 'slug', 'khosh-amadid-majidischool')) {
 }
 
 $games = [
+    ['عصر ایران','age-of-persia','بازی راهبردی تاریخی و مأموریت‌های ایران.','عمومی','تاریخ','age-of-persia/index.html'],
     ['تمرین‌های تعاملی فارسی اول ابتدایی','tamrin-farsi-aval','مجموعه تمرین‌های شنیداری، تصویری و بازی‌محور برای فارسی پایه اول.','پایه اول','فارسی','tamrin-farsi-aval/index.html'],
     ['بانک تمرینات همکاران','bank-tamrin-hamkaran','تمرین‌های تعاملی طراحی‌شده توسط همکاران برای پایه‌ها و درس‌های گوناگون.','پایه‌های دبستان','چنددرس','bank-tamrin-hamkaran/index.html'],
 ];

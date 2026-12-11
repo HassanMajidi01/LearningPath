@@ -191,7 +191,9 @@
 
     targetWord.addEventListener('drop', (e) => {
       e.preventDefault();
-      if (!draggedItem) return;
+      if (!draggedItem || draggedItem.dataset.answered || targetWord.dataset.answered) return;
+      const sourceWord = draggedItem;
+      sourceWord.dataset.answered = targetWord.dataset.answered = "1";
 
       const droppedWordElement = targetWord;
       const originalWord = draggedItem.dataset.word; // کلمه اصلی که کشیده شده
@@ -222,6 +224,13 @@
       });
 
       updateReport();
+      const correct = userResults.filter((answer) => answer.isCorrect).length;
+      const complete = userResults.length === originalWords.length;
+      window.reportMajidiExercise?.(complete ? 'complete' : 'progress', {
+        correct, incorrect: userResults.length - correct,
+        progress: Math.round(100 * userResults.length / originalWords.length),
+        ...(complete ? {result: 'finished'} : {})
+      });
 
       // غیرفعال کردن و حذف عناصر بعد از پاسخ
       draggedItem.draggable = false;
@@ -229,17 +238,17 @@
       // حذف موقت برای جلوگیری از استفاده مجدد، اگر جفت صحیح بود حذف دائمی
       if (isMatch) {
           setTimeout(() => {
-              draggedItem.remove();
+              sourceWord.remove();
               droppedWordElement.remove();
               checkGameCompletion();
           }, 1000);
       } else {
           // اگر اشتباه بود، بعد از کمی تاخیر کلاس wrong را حذف کن
            setTimeout(() => {
-              draggedItem.classList.remove('wrong');
+              sourceWord.classList.remove('wrong');
               droppedWordElement.classList.remove('wrong');
               // عناصر اشتباه را موقتاً حذف نکن تا کاربر ببیند، اما اجازه کشیدن مجدد نده
-              draggedItem.draggable = false;
+              sourceWord.draggable = false;
               droppedWordElement.draggable = false;
           }, 1000);
       }

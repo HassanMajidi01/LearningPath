@@ -2,61 +2,35 @@
 declare(strict_types=1);
 
 use Majidi\Core\Auth;
-use Majidi\Core\Database;
-use Majidi\Core\View;
+use Majidi\Domain\Games\GameRuntime;
+use Majidi\Domain\MediaLibrary;
+use Majidi\Http\GameAdmin;
 
-$router->get('/admin/games', static function (): void {
-    Auth::requireRole(['super_admin', 'admin']);
-    $games = Database::all('SELECT title, slug, status FROM games ORDER BY id DESC');
-    View::render('pages/hosted-games', ['title' => 'مدیریت بازی‌ها', 'games' => $games]);
+$gameAdmin = new GameAdmin();
+$router->get('/admin/games', [$gameAdmin, 'form']);
+$router->post('/admin/games', [$gameAdmin, 'save'], false);
+$router->get('/game-runtime/{id}/{access}/{path...}', [GameRuntime::class, 'serve']);
+
+$router->get('/admin/media/search', static function (): void {
+    Auth::requireRole(['super_admin', 'admin', 'editor']);
+    $query = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 255) : '';
+    $assets = array_map(static fn (array $item): array => [
+        'id' => $item['id'], 'name' => $item['original_name'], 'alt' => $item['alt_text'],
+        'src' => url('/uploads/' . $item['path']),
+    ], (new MediaLibrary())->all($query));
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: private, no-store');
+    echo json_encode($assets, JSON_THROW_ON_ERROR);
 });
 
-$router->post('/admin/games', static function (): void {
-    Auth::requireRole(['super_admin', 'admin']);
-    $input = static fn(string $key): string => trim(is_string($_POST[$key] ?? null) ? $_POST[$key] : '');
-    $title = $input('title');
-    $slug = $input('slug');
-    $description = $input('description');
-    $designer = $input('designer_name');
-    $subject = $input('subject');
-    $topic = $input('topic');
-    $entry = preg_replace('~^/?game-files/~', '', $input('entry_path'));
-    $cover = preg_replace('~^/?game-files/~', '', $input('cover_path'));
-    $root = realpath(dirname(__DIR__) . '/public_html/game-files');
-    $exists = static function (string $path, string $pattern) use ($root): bool {
-        if ($root === false || strlen($path) > 480 || !preg_match($pattern, $path)) {
-            return false;
-        }
-        $file = realpath($root . '/' . $path);
-        return $file !== false && str_starts_with($file, $root . DIRECTORY_SEPARATOR)
-            && is_file($file) && is_readable($file);
-    };
-
-    $error = null;
-    if ($title === '' || mb_strlen($title) > 255 || mb_strlen($designer) > 190
-        || mb_strlen($subject) > 100 || mb_strlen($topic) > 120
-        || $description === '' || mb_strlen($description) > 2000
-        || !preg_match('~^[a-z0-9]+(?:-[a-z0-9]+)*$~D', $slug) || strlen($slug) > 100) {
-        $error = 'عنوان، نامک انگلیسی و معرفی معتبر وارد کنید.';
-    } elseif (!$exists($entry, '~^(?:[a-zA-Z0-9_-]+/)+index\.html?$~D')) {
-        $error = 'فایل index.html باید در یک پوشه زیر game-files وجود داشته باشد.';
-    } elseif ($cover !== '' && !$exists($cover, '~^(?:[a-zA-Z0-9_-]+/)+[a-zA-Z0-9_-]+\.(?:png|webp|jpe?g)$~iD')) {
-        $error = 'تصویر کارت در مسیر مشخص‌شده پیدا نشد.';
-    } elseif (Database::fetch('SELECT id FROM games WHERE slug = ?', [$slug])) {
-        $error = 'این نامک قبلاً ثبت شده است.';
+$router->post('/admin/media/upload', static function (): void {
+    $actor = Auth::requireRole(['super_admin', 'admin', 'editor']);
+    header('Content-Type: application/json; charset=UTF-8');
+    try {
+        $image = (new MediaLibrary())->upload((int) $actor['id'], $_FILES['image_upload'] ?? [], (string) ($_POST['image_alt'] ?? ''));
+        echo json_encode(['id' => $image['id'], 'name' => $image['original_name'], 'src' => url('/uploads/' . $image['path'])], JSON_THROW_ON_ERROR);
+    } catch (RuntimeException $error) {
+        http_response_code(422);
+        echo json_encode(['error' => $error instanceof PDOException ? 'ثبت رسانه انجام نشد.' : $error->getMessage()], JSON_THROW_ON_ERROR);
     }
-
-    if ($error !== null) {
-        $games = Database::all('SELECT title, slug, status FROM games ORDER BY id DESC');
-        View::render('pages/hosted-games', ['title' => 'مدیریت بازی‌ها', 'games' => $games, 'error' => $error], 422);
-        return;
-    }
-
-    $date = now();
-    Database::execute(
-        "INSERT INTO games (title, slug, description, designer_name, grade, subject, topic, activity_type, cover_path, entry_path, access_type, status, published_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'educational_game', ?, ?, 'free', 'published', ?, ?, ?)",
-        [$title, $slug, $description, $designer, 'عمومی', $subject, $topic, $cover !== '' ? 'game-files/' . $cover : null, $entry, $date, $date, $date]
-    );
-    Auth::redirect('/admin/games');
 });

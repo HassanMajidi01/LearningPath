@@ -832,7 +832,8 @@
         let scale = 1;
 
         let score = 0;
-        let highscore = localStorage.getItem('ninja_spelling_highscore') || 0;
+        let highscore = 0;
+        try { highscore = Number(localStorage.getItem('ninja_spelling_highscore')) || 0; } catch {}
         let lives = 3;
         let gameActive = false;
         let isPaused = false;
@@ -1539,11 +1540,14 @@
         function endGame() {
             gameActive = false;
             clearTimeout(spawnTimer);
-			saveGameData();
+            if (!location.pathname.startsWith('/game-runtime/')) saveGameData();
+            window.reportMajidiExercise?.('complete', {
+                score, correct: score / 10, incorrect: wrongSlicesList.length, result: 'finished'
+            });
 
             if (score > highscore) {
                 highscore = score;
-                localStorage.setItem('ninja_spelling_highscore', highscore);
+                try { localStorage.setItem('ninja_spelling_highscore', highscore); } catch {}
                 document.getElementById('highscore-val').innerText = highscore;
             }
 

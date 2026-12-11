@@ -24,6 +24,9 @@ foreach ($files as $file) {
     if ($sql === false) {
         throw new RuntimeException('Migration file not found: ' . $name);
     }
+    if (str_starts_with($name, '005_learning_workflow.')) {
+        require __DIR__ . '/migrate-learning-columns.php';
+    }
     Database::pdo()->exec($sql);
     Database::execute('INSERT INTO migrations (migration, applied_at) VALUES (?, ?)', [$name, date('Y-m-d H:i:s')]);
     echo "Applied {$name}\n";

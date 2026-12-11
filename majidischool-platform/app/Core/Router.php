@@ -40,6 +40,7 @@ final class Router
             if ($routeMethod !== strtoupper($method)) {
                 continue;
             }
+            $routePath = preg_replace('#\{([A-Za-z_][A-Za-z0-9_]*)\.\.\.\}$#', '(?P<$1>.+)', $routePath);
             $pattern = preg_replace('#\{([A-Za-z_][A-Za-z0-9_]*)\}#', '(?P<$1>[^/]+)', $routePath);
             if (!preg_match('#^' . $pattern . '$#u', $path, $matches)) {
                 continue;

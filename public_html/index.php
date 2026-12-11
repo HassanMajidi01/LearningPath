@@ -30,6 +30,11 @@ $router->get('/reset-password', [$web, 'resetForm']);
 $router->post('/reset-password', [$web, 'reset']);
 $router->get('/verify-email', [$web, 'verifyEmail']);
 
+$learning = new \Majidi\Http\LearningController();
+$router->get('/dashboard/progress', [$learning, 'dashboard']);
+$router->get('/admin/progress', [$learning, 'admin']);
+$router->post('/games/{id}/learning', [$learning, 'event']);
+
 $router->get('/dashboard', [$web, 'dashboard']);
 $router->get('/dashboard/orders', [$web, 'orders']);
 $router->get('/dashboard/downloads', [$web, 'downloads']);

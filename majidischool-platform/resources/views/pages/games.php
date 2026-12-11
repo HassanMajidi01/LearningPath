@@ -10,8 +10,8 @@
         $isGame = ($game['activity_type'] ?? '') === 'educational_game'; ?>
         <article>
             <span class="pill"><?= $game['access_type'] === 'free' ? 'رایگان' : 'ویژه خریداران' ?></span>
-            <?php if (str_starts_with($cover, 'game-files/')): ?>
-                <img src="<?= e(url('/' . $cover)) ?>" alt="" loading="lazy" width="96" height="96" style="object-fit:contain;display:block;margin-block:12px">
+            <?php if ($cover): ?>
+                <img src="<?= e(url(str_starts_with($cover, 'game-files/') ? '/' . $cover : '/uploads/' . $cover)) ?>" alt="<?= e($game['cover_alt'] ?? $game['title']) ?>" loading="lazy" width="96" height="96" style="object-fit:contain;display:block;margin-block:12px">
             <?php endif; ?>
             <h2><a href="<?= e($link) ?>"><?= e($game['title']) ?></a></h2>
             <p><?= e($game['description']) ?></p>

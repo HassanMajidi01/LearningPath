@@ -1,6 +1,6 @@
 <article class="product-card">
   <a class="product-cover" href="<?= e(url('/shop/' . $product['slug'])) ?>">
-    <img src="<?= e($product['cover_path'] ? url('/uploads/' . $product['cover_path']) : url('/assets/default-product.png')) ?>" alt="<?= e($product['name']) ?>" width="640" height="480" loading="lazy">
+    <img src="<?= e($product['cover_path'] ? url('/uploads/' . $product['cover_path']) : url('/assets/default-product.png')) ?>" alt="<?= e($product['cover_alt'] ?? $product['name']) ?>" width="640" height="480" loading="lazy">
     <?php if (product_has_discount($product)): ?><span class="discount-badge"><?= fa_num(product_discount_percent($product)) ?>٪ تخفیف</span><?php endif; ?>
   </a>
   <div class="product-body">

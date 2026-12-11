@@ -445,6 +445,8 @@
 
     let currentNode = 'start';
     let score = 0;
+    let correct = 0;
+    let incorrect = 0;
     let currentFailedAttempts = 0; // شمارنده تعداد اشتباهات در هر مرحله
 
     function initGame() {
@@ -502,6 +504,11 @@
 
     function goToNode(nodeId) {
         currentNode = nodeId;
+        const node = storyNodes[currentNode];
+        const complete = node.type === 'story' && node.choices.length === 0;
+        window.reportMajidiExercise?.(complete ? 'complete' : 'progress', {
+            score, milestone: currentNode, ...(complete ? {result:'finished'} : {})
+        });
         currentFailedAttempts = 0; // صفر کردن شمارنده اشتباهات هنگام رفتن به مرحله جدید
         updateUI();
     }
@@ -522,6 +529,7 @@
             }
 
             score += earnedPoints;
+            window.reportMajidiExercise?.('progress', {score, correct: ++correct, incorrect});
             document.getElementById('score-display').innerText = score;
             try { localStorage.setItem('shahnameh_score', score); } catch(e) {}
             
@@ -537,6 +545,7 @@
             }, 1500);
             
         } else {
+            window.reportMajidiExercise?.('progress', {score, correct, incorrect: ++incorrect});
             currentFailedAttempts++; // ثبت یک اشتباه
             feedback.innerText = "اشتباه بود! دوباره تلاش کن.";
             feedback.className = "feedback wrong";
@@ -551,6 +560,7 @@
             } catch(e) {}
             currentNode = 'start';
             score = 0;
+            correct = incorrect = 0;
             currentFailedAttempts = 0;
             updateUI();
         }

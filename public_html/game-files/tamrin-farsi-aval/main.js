@@ -102,17 +102,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    function learningReporter(lessonId, activity) {
+        const exercise = lessonId + ':' + activity;
+        const send = (type, metrics = {}) => {
+            if (location.pathname.startsWith('/game-runtime/') && parent !== window) {
+                parent.postMessage({ majidiLearning: 1, type, exercise, ...metrics }, '*');
+            }
+        };
+        send('start');
+        return send;
+    }
+
     function loadActivity(activity, lessonData, lessonId) { // lessonId را دریافت می‌کنیم
         mainContent.innerHTML = ''; 
         switch (activity) {
             case 'flashcards':
+                learningReporter(lessonId, activity);
                 initializeFlashcards(mainContent, lessonData.flashcardWords);
                 break;
             
             case 'word-sound':
                 const exerciseData = wordSoundExerciseData[lessonId];
                 if (exerciseData) {
-                    createWordSoundExercise(mainContent, exerciseData);
+                    createWordSoundExercise(mainContent, exerciseData, learningReporter(lessonId, activity));
                 } else {
                     mainContent.innerHTML = `<h2>تمرین پیدا کردن کلمه</h2><p>این تمرین برای درس فعلی تعریف نشده است.</p>`;
                 }
@@ -135,14 +147,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 // بازی حافظه به جفت کارت‌ها نیاز دارد، پس آرایه را دو برابر می‌کنیم.
                 const gameWords = [...wordsForGame, ...wordsForGame];
                 
-                initializeMemoryGame(mainContent, gameWords);
+                initializeMemoryGame(mainContent, gameWords, learningReporter(lessonId, activity));
                 break;
             // --------------------------------------------------------
 
             case 'scramble':
                 // بررسی می‌کنیم که آیا داده‌های جمله‌سازی برای این درس وجود دارد یا نه
                 if (lessonData.sentenceScramble && lessonData.sentenceScramble.length > 0) {
-                    initializeSentenceScramble(mainContent, lessonData.sentenceScramble);
+                    initializeSentenceScramble(mainContent, lessonData.sentenceScramble, learningReporter(lessonId, activity));
                 } else {
                     mainContent.innerHTML = `<h2>بازی جمله‌سازی</h2><p>تمرین جمله‌سازی برای این درس هنوز آماده نشده است.</p>`;
                 }
@@ -152,13 +164,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 // بازی شنیداری: از initializeListenAndTapGame استفاده می‌کنیم
                 if (typeof initializeListenAndTapGame === 'function') {
                     // initialize inside mainContent, pass lessonId
-                    initializeListenAndTapGame(mainContent, lessonId);
+                    initializeListenAndTapGame(mainContent, lessonId, learningReporter(lessonId, activity));
                 } else {
                     mainContent.innerHTML = `<h2>تمرین شنیداری</h2><p>بازی شنیداری بارگذاری نشده است.</p>`;
                 }
                 break;
 
                case 'video':
+                if (location.pathname.startsWith('/game-runtime/') && parent !== window) {
+                    parent.postMessage({ majidiLearning: 1, type: 'pause' }, '*');
+                }
                 let videoHTML = `<h2>ویدئوهای آموزشی: ${lessonData.title}</h2>`;
 
                 // بررسی می‌کنیم که آیا آرایه ویدئوها وجود دارد و خالی نیست
@@ -213,6 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                 `;
+                mainContent.querySelector('.button-start-quiz-final').addEventListener('click', () => learningReporter(lessonId, activity));
                 break;
         }
     }
@@ -278,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // attach launcher
         launch.addEventListener('click', ()=>{
             const lessonId = sel.value || lessonKeys[0];
-            initializeListenAndTapGame(containerEl, lessonId);
+            initializeListenAndTapGame(containerEl, lessonId, learningReporter(lessonId, 'listen-tap'));
         });
     }
 
