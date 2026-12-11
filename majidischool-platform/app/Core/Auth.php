@@ -209,6 +209,15 @@ final class Auth
     public static function url(string $path = ''): string
     {
         $base = rtrim((string) Config::get('APP_URL', ''), '/');
+        // Browsers give localhost and 127.0.0.1 different origins, even on the same port.
+        // Keep the request origin for those two development aliases only.
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        if (Config::get('APP_ENV') === 'local'
+            && preg_match('~^http://(?:localhost|127\.0\.0\.1)(:\d+)?$~D', $base, $configured)
+            && preg_match('~^(?:localhost|127\.0\.0\.1)(:\d+)?$~Di', $host, $request)
+            && ($configured[1] ?? ':80') === ($request[1] ?? ':80')) {
+            $base = 'http://' . strtolower($host);
+        }
         return $base . '/' . ltrim($path, '/');
     }
 }

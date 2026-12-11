@@ -48,6 +48,8 @@ $router->get('/download/{token}', [$web, 'download']);
 
 $router->get('/blog', [$web, 'blog']);
 $router->get('/blog/{slug}', [$web, 'article']);
+$router->get('/tamrin-farsi-aval', static fn () => \Majidi\Core\Auth::redirect('/games/tamrin-farsi-aval'));
+$router->get('/bank-tamrin-hamkaran', static fn () => \Majidi\Core\Auth::redirect('/games/bank-tamrin-hamkaran'));
 $router->get('/games', [$web, 'games']);
 $router->get('/games/{slug}', [$web, 'game']);
 

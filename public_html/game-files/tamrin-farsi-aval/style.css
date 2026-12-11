@@ -1,3 +1,10 @@
+@font-face {
+    font-family: Vazirmatn;
+    src: url("/game-fonts/Estedad-VF.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 /* ---
    فایل استایل بازطراحی شده با الهام از گلس‌مورفیسم iOS
    تاریخ: 25 آگوست 2025
