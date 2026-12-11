@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   dock.className = 'majidi-exercise-dock';
   dock.setAttribute('aria-label', 'دسترسی سریع تمرین');
   dock.innerHTML = `
-    <a href="../../index.html" aria-label="صفحه اصلی مدرسه مجازی مجیدی">
+    <a href="/" target="_blank" rel="noopener" aria-label="صفحه اصلی مدرسه مجازی مجیدی">
       <img class="majidi-exercise-home-logo" src="/assets/majidischool-mark.svg?v=2" alt="" width="34" height="34">
       <span class="majidi-exercise-home-label">مدرسه مجازی مجیدی</span>
     </a>

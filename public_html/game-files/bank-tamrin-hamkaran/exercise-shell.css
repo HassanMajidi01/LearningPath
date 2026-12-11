@@ -1,3 +1,5 @@
+@import url("./exercise-fonts.css");
+
 .majidi-exercise-dock {
   position: fixed;
   z-index: 2147483000;

@@ -9,6 +9,7 @@ use Majidi\Http\GameAdmin;
 $gameAdmin = new GameAdmin();
 $router->get('/admin/games', [$gameAdmin, 'form']);
 $router->post('/admin/games', [$gameAdmin, 'save'], false);
+$router->get('/game-fonts/{name}', [GameRuntime::class, 'serveFont']);
 $router->get('/game-runtime/{id}/{access}/{path...}', [GameRuntime::class, 'serve']);
 
 $router->get('/admin/media/search', static function (): void {

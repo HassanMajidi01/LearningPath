@@ -67,6 +67,19 @@ final class GameRuntime
         return Auth::url('/game-runtime/' . $game['id'] . '/' . $access . '/' . implode('/', array_map('rawurlencode', explode('/', $path))));
     }
 
+    public static function serveFont(string $name): void
+    {
+        if ($name !== 'Estedad-VF.woff2') {
+            http_response_code(404);
+            return;
+        }
+        header_remove('Set-Cookie');
+        header('Access-Control-Allow-Origin: *');
+        header('Content-Type: font/woff2');
+        header('Cache-Control: public, max-age=86400');
+        readfile(dirname(BASE_PATH) . '/public_html/assets/fonts/Estedad-VF.woff2');
+    }
+
     public static function serve(string $id, string $access, string $encodedPath): void
     {
         $game = ctype_digit($id) ? Database::fetch('SELECT * FROM games WHERE id=?', [(int) $id]) : null;
@@ -97,6 +110,7 @@ final class GameRuntime
         }
 
         $base = Auth::url("/game-runtime/$id/$access/");
+        $legacyFonts = $uploaded ? '' : ' https://fonts.gstatic.com https://v1.fontapi.ir ' . Auth::url('/game-fonts/Estedad-VF.woff2');
         $legacyCdn = $uploaded ? '' : ' https://cdn.jsdelivr.net';
         $legacyStyle = $uploaded ? '' : ' https://fonts.googleapis.com https://v1.fontapi.ir';
         $legacyMedia = $uploaded ? '' : ' https: ' . Auth::url('/assets/');
@@ -108,7 +122,7 @@ final class GameRuntime
         header('Cache-Control: private, no-store');
         header('Access-Control-Allow-Origin: *');
         header('Content-Type: ' . $mime . (str_starts_with($mime, 'text/') ? '; charset=UTF-8' : ''));
-        header("Content-Security-Policy: sandbox $sandbox; default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; script-src $base 'unsafe-inline'$legacyCdn; style-src $base 'unsafe-inline'$legacyStyle; img-src $base data: blob:$legacyMedia; font-src $base data:" . ($uploaded ? '' : ' https://fonts.gstatic.com https://v1.fontapi.ir') . "; media-src $base data: blob:$legacyMedia; connect-src $base; frame-src $nestedFrame; manifest-src $base");
+        header("Content-Security-Policy: sandbox $sandbox; default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; script-src $base 'unsafe-inline'$legacyCdn; style-src $base 'unsafe-inline'$legacyStyle; img-src $base data: blob:$legacyMedia; font-src $base data:$legacyFonts; media-src $base data: blob:$legacyMedia; connect-src $base; frame-src $nestedFrame; manifest-src $base");
         readfile($file);
     }
 }

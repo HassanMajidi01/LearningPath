@@ -29,6 +29,16 @@ $cover = (string) ($game['cover_path'] ?? '');
     <?php if (!empty($game['topic'])): ?><p><?= e($game['topic']) ?></p><?php endif; ?>
     <?php if ($game['slug'] === 'age-of-persia'): ?><p>در گوشی، برای شروع دستگاه را افقی کنید.</p><?php endif; ?>
 </div></section>
+<?php if ($collection === 'bank-tamrin-hamkaran' && !$selected): ?>
+    <details class="shell" data-bank-links>
+        <summary>فهرست لینک‌های تمرین</summary>
+        <ul>
+            <?php foreach ($exercises as $exerciseKey => $exercise): ?>
+                <li><a href="<?= e(url('/games/' . $game['slug'] . '?exercise=' . rawurlencode($exerciseKey))) ?>"><?= e($exercise['title']) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </details>
+<?php endif; ?>
 <section class="game-shell"
     data-learning-player
     data-collection="<?= e($collection) ?>"
