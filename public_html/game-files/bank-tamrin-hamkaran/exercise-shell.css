@@ -1,0 +1,74 @@
+.majidi-exercise-dock {
+  position: fixed;
+  z-index: 2147483000;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  direction: rtl;
+  pointer-events: none;
+}
+
+.majidi-exercise-dock a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid rgba(23, 20, 29, 0.14);
+  border-radius: 6px;
+  background: rgba(251, 250, 247, 0.96);
+  box-shadow: 0 8px 22px rgba(23, 20, 29, 0.16);
+  color: #17141d;
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.majidi-exercise-dock a:hover,
+.majidi-exercise-dock a:focus-visible {
+  border-color: #3478c0;
+  outline: none;
+}
+
+.majidi-exercise-home-logo {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border: 1px solid rgba(24, 51, 67, 0.12);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.majidi-exercise-back::before {
+  color: #3478c0;
+  content: "←";
+  font-size: 18px;
+}
+
+@media (max-width: 520px) {
+  .majidi-exercise-dock {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+  }
+
+  .majidi-exercise-dock a {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .majidi-exercise-home-label {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">نشان مدرسه مجازی مجیدی</title>
+  <desc id="desc">نشان مینیمال کتاب باز، حرف M و کلاه دانش‌آموختگی</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 57V31l30 24 30-24v26" stroke="#0B3B78" stroke-width="10"/>
+    <path d="M14 65c13 0 25 4 34 13 9-9 21-13 34-13" stroke="#10B9E8" stroke-width="7"/>
+    <path d="M18 75c11 1 21 4 30 11 9-7 19-10 30-11" stroke="#FFC933" stroke-width="4"/>
+    <path d="M29 22 48 12l19 10-19 10-19-10Z" fill="#0B3B78" stroke="#0B3B78" stroke-width="2"/>
+    <path d="M67 22v12" stroke="#0B3B78" stroke-width="3"/>
+    <circle cx="67" cy="37" r="4" fill="#FFC933" stroke="#FFC933"/>
+  </g>
+</svg>

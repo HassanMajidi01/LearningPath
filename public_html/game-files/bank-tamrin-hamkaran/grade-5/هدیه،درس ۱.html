@@ -1,0 +1,186 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون قرآنی پنجم ابتدایی</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+
+        * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+        body { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); margin: 0; padding: 20px; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow-x: hidden; }
+        .container { background: white; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); width: 100%; max-width: 650px; padding: 30px; text-align: center; position: relative; overflow: hidden; }
+        .designer-box { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); color: #fff; padding: 15px; border-radius: 15px; font-size: 15px; font-weight: bold; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h1 { color: #d63384; font-size: 24px; margin-bottom: 20px; }
+        #start-screen input[type="text"] { padding: 12px 20px; width: 80%; border: 2px solid #fbc2eb; border-radius: 25px; font-size: 16px; text-align: center; outline: none; margin: 15px 0; }
+        .btn-green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; padding: 12px 35px; font-size: 18px; font-weight: bold; border-radius: 25px; cursor: pointer; }
+        .question-box { font-size: 18px; color: #444; font-weight: bold; margin-bottom: 20px; background: #fff0f6; padding: 15px; border-radius: 15px; border-right: 5px solid #d63384; text-align: right; }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+        .option-btn { background: #f8f9fa; border: 2px solid #e9ecef; padding: 12px 20px; border-radius: 15px; font-size: 16px; cursor: pointer; text-align: right; transition: 0.2s; font-weight: bold; color: #555; }
+        .option-btn:hover { background: #fff0f6; border-color: #fbc2eb; color: #d63384; }
+        .option-btn.selected { background: #ff758c; color: white; border-color: #ff758c; }
+        .grid-4x4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .grid-item { background: #f3e5f5; border: 2px solid #e1bee7; padding: 12px 5px; border-radius: 10px; font-size: 14px; font-weight: bold; color: #4a148c; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; min-height: 50px; }
+        .grid-item.selected { background: #ab47bc; color: white; border-color: #8e24aa; }
+        .btn-submit { background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); color: white; border: none; padding: 10px 30px; font-size: 16px; font-weight: bold; border-radius: 20px; cursor: pointer; }
+        .quiz-info { display: flex; justify-content: space-between; font-size: 14px; color: #777; margin-bottom: 15px; font-weight: bold; }
+        #feedback { margin-top: 15px; font-size: 16px; font-weight: bold; min-height: 25px; }
+        .flower { position: absolute; top: -30px; font-size: 24px; animation: fall linear forwards; z-index: 1000; }
+        @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="designer-box">طراح سوال: کبری قربانی ، دبستان دخترانه ی سما ، واحد انزلی</div>
+    
+    <div id="start-screen">
+        <h1>✨ مسابقه جذاب قرآنی ✨</h1>
+        <p style="color: #666; margin-bottom: 10px;">نام زیبای من:</p>
+        <input type="text" id="student-name" placeholder="اسم قشنگت رو اینجا بنویس...">
+        <br>
+        <button class="btn-green" onclick="startQuiz()">شروع مسابقه 🌸</button>
+    </div>
+
+    <div id="quiz-screen" style="display: none;">
+        <div class="quiz-info">
+            <span id="q-counter">سوال ۱ از ۱۰</span>
+            <span id="score-display">امتیاز: ۰</span>
+        </div>
+        <div class="question-box" id="question-text"></div>
+        <div id="answers-container"></div>
+        <button class="btn-submit" onclick="submitAnswer()">ثبت پاسخ و سوال بعدی ✨</button>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="result-screen" style="display: none;">
+        <h1 id="result-title">پایان آزمون!</h1>
+        <p id="final-score" style="font-size: 18px; font-weight: bold; color: #444;"></p>
+        <div id="final-message" style="font-size: 18px; line-height: 1.8; margin-top: 20px; white-space: pre-line; font-weight: bold;"></div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { type: "mcq", question: "سوال ۱: اولین سوره ی قرآن چه نام دارد؟", options: ["ناس", "حمد", "بقره", "کوثر"], correct: 1, points: 1 },
+        { type: "mcq", question: "سوال ۲: نام بلندترین سوره ی قرآن چیست؟", options: ["بقره", "حمد", "نوح", "سجده"], correct: 0, points: 1 },
+        { type: "mcq", question: "سوال ۳: سوره ای از قرآن که به نام بخشی از نماز است؟", options: ["رکوع", "سجده", "تشهد", "اقامه"], correct: 1, points: 1 },
+        { type: "mcq", question: "سوال ۴: نام سوره‌ای از قرآن که به نام یکی از روزهای هفته است چه نام دارد؟", options: ["شنبه", "یک شنبه", "جمعه", "پنج شنبه"], correct: 2, points: 1 },
+        { type: "grid", question: "سوال ۵ (۳ امتیازی): از جدول زیر، تمام «سوره‌هایی به نام پیامبران» را انتخاب کن:", correctAnswers: ["ابراهیم", "محمد(ص)", "نوح", "یوسف", "یونس"], points: 3 },
+        { type: "grid", question: "سوال ۶ (۳ امتیازی): از جدول زیر، تمام «سوره‌هایی به نام حیوانات» را انتخاب کن:", correctAnswers: ["نمل", "نحل", "فیل", "عنکبوت", "بقره"], points: 3 },
+        { type: "grid", question: "سوال ۷ (۳ امتیازی): از جدول زیر، تمام «سوره‌هایی به نام پدیده هایی در طبیعت» را انتخاب کن:", correctAnswers: ["رعد", "زلزال", "شمس"], points: 3 },
+        { type: "mcq", question: "سوال ۸: حضرت علی (ع) قرآن را به چیزی تشبیه کرده است؟", options: ["کوه", "صحرا", "آسمان", "دریا"], correct: 3, points: 1 },
+        { type: "mcq", question: "سوال ۹: آیه ی (و قولوا للناس حسنا) به کدام مورد اشاره دارد؟", options: ["گفتار زیبا", "مهر ومحبت", "دیدار خویشان", "عبادت"], correct: 0, points: 1 },
+        { type: "mcq", question: "سوال ۱۰: آیه ی (واقم الصلاة الذکری) به کدام مورد اشاره دارد؟", options: ["پرهیزگاری", "دیدار خویشان", "عبادت", "اندیشه ی نیک"], correct: 2, points: 1 }
+    ];
+
+    const gridWords = ["ابراهیم", "محمد(ص)", "سجده", "زلزال", "نوح", "رعد", "بقره", "نمل", "نحل", "حمد", "فتح", "یوسف", "یونس", "شمس", "فیل", "عنکبوت"];
+    let currentQuestionIndex = 0, score = 0, studentName = "", selectedOptions = [];
+
+    function startQuiz() {
+        const nameInput = document.getElementById("student-name").value.trim();
+        if(nameInput === "") { alert("عزیز دلم، اول اسم قشنگت رو وارد کن! 🌸"); return; }
+        studentName = nameInput;
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        selectedOptions = [];
+        document.getElementById("feedback").innerHTML = "";
+        const q = questions[currentQuestionIndex];
+        document.getElementById("q-counter").innerText = `سوال ${currentQuestionIndex + 1} از ${questions.length}`;
+        document.getElementById("score-display").innerText = `امتیاز: ${score}`;
+        document.getElementById("question-text").innerText = q.question;
+        const container = document.getElementById("answers-container");
+        container.innerHTML = "";
+
+        if (q.type === "mcq") {
+            container.className = "options-grid";
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    Array.from(container.children).forEach(b => b.classList.remove("selected"));
+                    btn.classList.add("selected");
+                    selectedOptions = [idx];
+                };
+                container.appendChild(btn);
+            });
+        } else if (q.type === "grid") {
+            container.className = "grid-4x4";
+            let shuffledGrid = [...gridWords].sort(() => Math.random() - 0.5);
+            shuffledGrid.forEach(word => {
+                const item = document.createElement("div");
+                item.className = "grid-item";
+                item.innerText = word;
+                item.onclick = () => {
+                    item.classList.toggle("selected");
+                    if (selectedOptions.includes(word)) selectedOptions = selectedOptions.filter(w => w !== word);
+                    else selectedOptions.push(word);
+                };
+                container.appendChild(item);
+            });
+        }
+    }
+
+    function submitAnswer() {
+        const q = questions[currentQuestionIndex];
+        if (selectedOptions.length === 0) { alert("لطفاً حداقل یک گزینه را انتخاب کن! 😊"); return; }
+        
+        let isCorrect = false;
+        if (q.type === "mcq") { if (selectedOptions[0] === q.correct) isCorrect = true; } 
+        else if (q.type === "grid") {
+            const correctSet = new Set(q.correctAnswers);
+            const userSet = new Set(selectedOptions);
+            if (correctSet.size === userSet.size && [...correctSet].every(val => userSet.has(val))) isCorrect = true;
+        }
+
+        if (isCorrect) {
+            score += q.points;
+            document.getElementById("score-display").innerText = `امتیاز: ${score}`;
+            document.getElementById("feedback").innerHTML = "<span style='color: #28a745;'>آفرین! درست جواب دادی 🌟</span>";
+            createFlowers();
+        } else {
+            document.getElementById("feedback").innerHTML = "<span style='color: #dc3545;'>عزیزم اشتباه بود، اما ناامید نشو! 💪</span>";
+        }
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) loadQuestion();
+            else showResult();
+        }, 1500);
+    }
+
+    function createFlowers() {
+        for (let i = 0; i < 15; i++) {
+            const flower = document.createElement("div");
+            flower.className = "flower";
+            flower.innerHTML = ["🌸", "🌺", "🌼", "🌷", "🌻"][Math.floor(Math.random() * 5)];
+            flower.style.left = Math.random() * 100 + "vw";
+            flower.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+            document.body.appendChild(flower);
+            setTimeout(() => flower.remove(), 3000);
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("final-score").innerText = `${studentName} عزیز، امتیاز کل تو: ${score} از ۱۶ است.`;
+        const finalMsg = document.getElementById("final-message");
+        if (score >= 12) {
+            finalMsg.innerHTML = `عزیز دلم ، من بهت افتخار میکنـم 💖\nمعلمت: کبری قربانی`;
+            finalMsg.style.color = "#d63384";
+        } else {
+            finalMsg.innerHTML = `تلاش خیلی خوبی داشتی ${studentName} عزیزم! می‌تونی دوباره امتحان کنی تا ستاره‌های بیشتری بگیری ⭐\nمعلمت: کبری قربانی`;
+            finalMsg.style.color = "#11998e";
+        }
+    }
+</script>
+
+<script src="../exercise-shell.js?v=20261022-2"></script>
+</body>
+</html>

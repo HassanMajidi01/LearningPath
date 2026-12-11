@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#161c19">
+<meta name="description" content="عصر ایران، بازی استراتژیک آموزشی تاریخ ایران از مدرسه مجازی مجیدی">
+<title>عصر ایران | مدرسه مجازی مجیدی</title>
+  <script type="module" crossorigin src="./assets/index-BRPFDpQR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BTj4PJ0n.css">
+</head>
+<body>
+<section id="rotate-screen" role="status" tabindex="-1" hidden>
+ <div class="rotate-card"><span class="rotate-phone" aria-hidden="true"></span>
+ <p>عصر ایران</p><h1>برای ادامه بازی، گوشی خود را بچرخانید</h1>
+ <p>پس از چرخاندن دستگاه، از همین نقطه ادامه می‌دهید.</p></div>
+</section>
+<header class="top">
+ <a class="brand" href="" aria-label="عصر ایران"><span class="seal">✦</span><span>عصر ایران<small>AGE OF PERSIA</small></span></a>
+ <nav aria-label="ناوبری بازی">
+  <button id="missions">مأموریت‌ها</button>
+  <button id="library">دانشنامه</button>
+  <button id="court">دربار</button>
+  <button id="fullscreen" aria-label="تمام‌صفحه" hidden>تمام‌صفحه</button>
+ </nav>
+ <span class="school">مدرسه مجازی مجیدی</span>
+</header>
+<main>
+ <section class="heading">
+  <div><p class="eyebrow">کارزار صفوی</p><h1 id="title"></h1><p id="era"></p></div>
+  <button id="trade-jump" hidden>تجارت</button>
+  <div class="resources" id="resources" aria-label="منابع و پیشرفت"></div>
+ </section>
+ <div class="layout">
+  <section class="map-panel" aria-label="نقشهٔ بازی">
+   <div class="map-header"><strong id="hud-selection">نقشهٔ قلمرو</strong><div class="map-controls"><button id="sidebar-toggle" aria-expanded="true" hidden>فرمان‌ها</button><button id="mini-toggle" aria-expanded="false">نقشهٔ کوچک</button><div class="zoom" aria-label="بزرگ‌نمایی"><button id="zoom-in" aria-label="بزرگ‌نمایی">+</button><button id="zoom-out" aria-label="کوچک‌نمایی">−</button></div></div></div>
+   <p id="command-feedback" role="status" aria-live="polite" hidden></p>
+   <div class="map-scroll" id="map-scroll" tabindex="0" aria-label="پیمایش نقشه"><div id="map"></div></div>
+   <div id="minimap" hidden aria-label="پیمایش با نقشهٔ کوچک"></div>
+   <div class="map-footer"><span><i class="dot ally"></i> نیروهای شما <i class="dot rival"></i> حریف</span><span>نقشهٔ شماتیک · برای حرکت خانهٔ روشن را انتخاب کنید.</span></div>
+  </section>
+  <aside id="command-panel">
+   <section class="card turn"><div class="turn-label"><span>نوبت</span><strong id="turn"></strong></div><button class="primary wide" id="end-turn">پایان نوبت <b aria-hidden="true">←</b></button></section>
+   <section class="card objective"><details id="mission-objectives" open><summary>اهداف مأموریت</summary><div class="card-head"><p class="eyebrow">هدف مأموریت</p><button class="subtle" id="briefing">راهنما</button></div><h2 id="objective"></h2><div id="routes"></div></details></section>
+   <section class="card" id="trade-panel" hidden><h2>کاروان و محموله</h2><div id="trade-controls"></div></section>
+   <section class="card"><div class="card-head"><h2>خزانه و تجارت</h2><button class="subtle" id="ledger">جزئیات</button></div><div id="income"></div></section>
+   <section class="card"><h2>مدیریت شهر</h2><div id="city-list"></div></section>
+   <section class="card advisor"><div class="card-head"><h2>مشاور دربار</h2><label><input type="checkbox" id="advisor" checked> نمایش</label></div><p id="advice"></p></section>
+  </aside>
+ </div>
+ <div class="bottom">
+   <section class="card"><h2>انتخاب روی نقشه</h2><div id="selection"></div></section>
+   <section class="card"><h2>دفتر رویدادها</h2><ol id="events" aria-live="polite"></ol></section>
+ </div>
+ <footer><span>عصر ایران · مدرسه مجازی مجیدی</span><span id="save" role="status"></span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+ <div class="dialog-top"><h2 id="dialog-title"></h2><button id="close" aria-label="بستن">×</button></div>
+ <div id="dialog-body"></div>
+</dialog>
+</body>
+</html>
