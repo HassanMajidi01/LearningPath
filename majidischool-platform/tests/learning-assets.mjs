@@ -28,6 +28,9 @@ try {
 
         await page.goto(new URL('/tamrin-farsi-aval/', origin).href);
         assert.equal(new URL(page.url()).pathname, '/games/tamrin-farsi-aval');
+        await page.locator('.site-header').waitFor();
+        await page.locator('.game-toolbar').getByRole('link', { name: 'بازگشت به بانک تمرینات' }).waitFor();
+        assert.equal(await page.locator('.page-hero').count(), 0);
         const game = page.frameLocator('[data-game-frame]');
         const lesson = game.locator('.lesson-title').first();
         await lesson.waitFor({ state: 'attached' });
@@ -51,6 +54,7 @@ try {
 
         await page.goto(new URL('/bank-tamrin-hamkaran/', origin).href);
         assert.equal(new URL(page.url()).pathname, '/games/bank-tamrin-hamkaran');
+        await page.locator('.game-toolbar').getByText('بانک تمرینات همکاران', { exact: true }).waitFor();
         await game.locator('[data-learning-exercise="grade-1-01"]').click();
         await page.waitForURL('**/*?exercise=grade-1-01');
         await game.locator('#options-container .option').first().click();

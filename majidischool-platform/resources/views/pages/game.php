@@ -17,9 +17,9 @@ $source = $auto ? $runtime : null;
 $dynamic = !empty($game['learning_exercises']);
 $key = $selected ?: ($collection === null && !$dynamic ? 'game' : '');
 $cover = (string) ($game['cover_path'] ?? '');
-$hideHeader = $auto && !$selected;
+$collectionLanding = $auto && !$selected;
 ?>
-<?php if (!$hideHeader): ?>
+<?php if (!$collectionLanding): ?>
 <section class="page-hero"><div class="shell">
     <a href="<?= e(url('/games')) ?>">بازگشت به بازی‌های آموزشی</a>
     <?php if ($selected): ?><a href="<?= e(url('/games/' . $game['slug'])) ?>">بازگشت به مجموعه</a><?php endif; ?>
@@ -32,7 +32,7 @@ $hideHeader = $auto && !$selected;
     <?php if ($game['slug'] === 'age-of-persia'): ?><p>در گوشی، برای شروع دستگاه را افقی کنید.</p><?php endif; ?>
 </div></section>
 <?php endif; ?>
-<section class="game-shell<?= $hideHeader ? ' game-shell-collection' : '' ?>"
+<section class="game-shell"
     data-learning-player
     data-collection="<?= e($collection) ?>"
     data-game-url="<?= e(url('/games/' . $game['slug'])) ?>"
@@ -41,10 +41,16 @@ $hideHeader = $auto && !$selected;
     data-exercises="<?= e(json_encode(array_keys($exercises), JSON_THROW_ON_ERROR)) ?>"
     <?php if (Auth::user()): ?>data-event-url="<?= e(url('/games/' . $game['id'] . '/learning')) ?>" data-csrf="<?= e(\Majidi\Core\Security::csrfToken()) ?>"<?php endif; ?>>
     <div class="game-toolbar">
+        <?php if ($collectionLanding): ?>
+            <a href="<?= e(url('/games')) ?>">بازگشت به بانک تمرینات</a>
+        <?php endif; ?>
         <?php if ($external): ?><a class="button button-dark" href="<?= e($external) ?>" target="_blank" rel="noopener noreferrer" data-external-exercise>شروع در سایت بازی</a><?php endif; ?>
         <?php if (!$auto): ?><button class="button button-dark" type="button" data-play-game>شروع بازی</button><?php endif; ?>
-        <button class="button button-outline" type="button" data-restart-game hidden>تلاش تازه</button>
-        <span data-learning-status role="status"></span>
+        <div class="game-learning-tools">
+            <button class="button button-outline" type="button" data-restart-game hidden>تلاش تازه</button>
+            <span data-learning-status role="status"></span>
+        </div>
+        <?php if ($collectionLanding): ?><strong><?= e($game['title']) ?></strong><?php endif; ?>
     </div>
     <iframe data-game-frame data-source="<?= e($runtime) ?>" <?= $source ? 'src="' . e($source) . '"' : 'hidden' ?>
         sandbox="allow-scripts<?= empty($game['package_key']) ? ' allow-popups allow-popups-to-escape-sandbox allow-modals' : '' ?>"
