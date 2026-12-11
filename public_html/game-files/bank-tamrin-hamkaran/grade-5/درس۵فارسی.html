@@ -1,0 +1,356 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی هوشمند فارسی - کلاس پنجم</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #fff5f8;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .deco-pumpkin { position: fixed; bottom: 10px; left: 10px; font-size: 120px; z-index: -1; opacity: 0.6; }
+        .deco-tree { position: fixed; bottom: 10px; right: 10px; font-size: 150px; z-index: -1; opacity: 0.6; }
+
+        header {
+            background: #4a148c;
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            color: #ffeb3b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-bottom: 4px solid #ff4081;
+        }
+
+        .container {
+            max-width: 750px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.95);
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.3);
+            text-align: center;
+            border: 6px solid #f8bbd0;
+        }
+
+        h1 { color: #ad1457; font-size: 32px; text-shadow: 1px 1px 2px #ffc1e3; }
+        
+        .input-field {
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px solid #f48fb1;
+            width: 85%;
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            font-family: 'Vazirmatn';
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 22px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Vazirmatn';
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        .btn-start { background: #e91e63; color: white; box-shadow: 0 5px 0 #880e4f; }
+        .btn-submit { background: #4caf50; color: white; box-shadow: 0 5px 0 #1b5e20; }
+        button:active { transform: translateY(4px); box-shadow: none; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .grid-item {
+            background: #fce4ec;
+            padding: 12px 5px;
+            border-radius: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            border: 2px solid #f8bbd0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .grid-item:hover { background: #f8bbd0; color: white; }
+
+        .question-box { font-size: 26px; color: #880e4f; margin-bottom: 20px; font-weight: bold; }
+        .score-board { font-size: 24px; color: #d81b60; margin-bottom: 15px; font-weight: bold; }
+        .feedback { font-size: 22px; margin: 15px 0; min-height: 35px; font-weight: bold; }
+
+        .scrambled-letters {
+            font-size: 38px;
+            letter-spacing: 12px;
+            color: #ad1457;
+            background: #fff3e0;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 3px dashed #ffb74d;
+            display: inline-block;
+            width: 90%;
+            font-weight: bold;
+        }
+
+        #certificate {
+            display: none;
+            border: 12px double #ffd700;
+            padding: 40px;
+            background: #fffde7;
+            border-radius: 20px;
+        }
+        .cert-title { font-size: 45px; color: #d4af37; margin-bottom: 20px; font-weight: bold; }
+        .cert-text { font-size: 26px; line-height: 1.8; color: #333; }
+
+        .answer-key {
+            text-align: right;
+            margin-top: 30px;
+            padding: 20px;
+            background: #e8f5e9;
+            border-radius: 20px;
+            display: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="deco-pumpkin">🎃</div>
+<div class="deco-tree">🌳</div>
+
+<header>
+    طراح بازی: کبری قربانی ، دبستان دخترانه ی سما ، واحد بندرانزلی
+</header>
+
+<div class="container" id="start-screen">
+    <h1>🌸 بازی هوشمند درس ۵ فارسی 🌸</h1>
+    <p style="font-size: 18px;">دخترم، با دقت به سوالات درس ۵ فارسی پاسخ بده و اگر امتیازت بالای ۱۷ شد تقدیرنامه دریافت خواهی کرد.</p>
+    <input type="text" id="student-name" class="input-field" placeholder="نام خود را اینجا بنویس...">
+    <br>
+    <button class="btn-start" onclick="startGame()">شروع بازی ✨</button>
+</div>
+
+<div class="container hidden" id="game-screen">
+    <div class="score-board">امتیاز شما: <span id="score">0</span></div>
+    <div class="question-box" id="question-text"></div>
+    
+    <div id="grid-area" class="grid-container"></div>
+    
+    <div class="feedback" id="feedback-text"></div>
+    
+    <div id="word-input-area" class="hidden">
+        <p style="color: #d81b60; font-weight: bold; font-size: 20px;">دختر عزیزم،حالا با دقت کلمات به هم ریخته رو مرتب کن:</p>
+        <div id="scrambled-display" class="scrambled-letters"></div>
+        <br>
+        <input type="text" id="word-answer" class="input-field" placeholder="کلمه را اینجا بنویس...">
+        <br>
+        <button class="btn-submit" onclick="checkWordAnswer()">ثبت پاسخ ✅</button>
+    </div>
+</div>
+
+<div class="container hidden" id="result-screen">
+    <div id="certificate">
+        <div class="cert-title">📜 تقدیرنامه 📜</div>
+        <div class="cert-text" id="cert-content"></div>
+    </div>
+    
+    <div id="fail-message" class="cert-text" style="color: #d81b60;"></div>
+
+    <div id="answer-key" class="answer-key">
+        <h3>📝 پاسخنامه کامل:</h3>
+        <div id="answer-list"></div>
+    </div>
+    
+    <button class="btn-start" onclick="location.reload()">بازی دوباره 🔄</button>
+</div>
+
+<script>
+    let score = 0;
+    let currentQuestionIndex = 0;
+    let studentName = "";
+
+    const questions = [
+        { q: "مخالف کهن چیست؟", a: "جدید" },
+        { q: "معنی بلند قامت چیست؟", a: "قد بلند" },
+        { q: "معنی رویید چیست؟", a: "رشد کرد" },
+        { q: "مخالف کاهلی چیست؟", a: "زرنگی" },
+        { q: "معنی باد مهرگان چیست؟", a: "باد پاییزی" },
+        { q: "سن بوته ی کدو چقدربود؟", a: "۲۰روز" },
+        { q: "سن درخت چنار چقدر بود؟", a: "۲۰۰سال" },
+        { q: "پس از وزش باد پاییزی چنار نابود شد یا کدو؟", a: "کدو" },
+        { q: "این داستان از کیست؟", a: "ناصر خسرو" },
+        { q: "قالب این داستان چیست؟", a: "مناظره" }
+    ];
+
+    const gridWords = [
+        "جدید", "کهنه", "قد بلند", "رشد کرد",
+        "تنبلی", "زرنگی", "باد پاییزی", "۲۰روز",
+        "۲۰۰سال", "کدو", "ناصر خسرو", "چنار",
+        "فردوسی", "مناظره", "باد تابستان", "قدیمی"
+    ];
+
+    // کلمات مرحله دوم (کاهلی بدون کلاه آ و کاملاً به هم ریخته)
+    const scrambledPool = [
+        { display: "ی ل ک ه ا", correct: "کاهلی" },
+        { display: "ت ا م ق", correct: "قامت" },
+        { display: "ه ن ک ه", correct: "کهنه" },
+        { display: "ن گ ر م ه ا", correct: "مهرگان" },
+        { display: "ن ب و د ک", correct: "کدوبن" },
+        { display: "و ر س خ ر ص ا ن", correct: "ناصرخسرو" },
+        { display: "ت ی س و د", correct: "دویست" },
+        { display: "ن و ک ا ن", correct: "اکنون" }
+    ];
+
+    let currentScrambledIndex = 0;
+
+    const positiveFeedback = ["آفرین دختر باهوش! 🌟", "عالی بود! 😍", "موفق باشی قهرمان! ✨", "چه هوشی! ❤️", "ایول! 🥳"];
+    const negativeFeedback = ["دوباره تلاش کن عزیزم! 💪", "اشتباه بود، اما تو می‌تونی! 😊", "ناراحت نشو، تمرین کن! 🌸"];
+
+    function startGame() {
+        studentName = document.getElementById('student-name').value;
+        if (!studentName) {
+            alert("لطفاً نام خود را وارد کن عزیزم ❤️");
+            return;
+        }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentQuestionIndex < questions.length) {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('feedback-text').innerText = "";
+            document.getElementById('word-answer').value = "";
+            document.getElementById('grid-area').classList.remove('hidden');
+            document.getElementById('word-input-area').classList.add('hidden');
+            
+            const gridArea = document.getElementById('grid-area');
+            gridArea.innerHTML = "";
+            const shuffledGrid = [...gridWords].sort(() => Math.random() - 0.5);
+            shuffledGrid.forEach(word => {
+                const div = document.createElement('div');
+                div.className = 'grid-item';
+                div.innerText = word;
+                div.onclick = () => {
+                    document.getElementById('word-answer').value = word;
+                    checkQuestionAnswer();
+                };
+                gridArea.appendChild(div);
+            });
+        } else {
+            startScrambledPhase();
+        }
+    }
+
+    function checkQuestionAnswer() {
+        const userAnswer = document.getElementById('word-answer').value.trim();
+        const correctAnswer = questions[currentQuestionIndex].a;
+        const feedbackEl = document.getElementById('feedback-text');
+
+        if (userAnswer === correctAnswer) {
+            score++;
+            feedbackEl.innerText = positiveFeedback[Math.floor(Math.random() * positiveFeedback.length)];
+            feedbackEl.style.color = "green";
+        } else {
+            score = Math.max(0, score - 1);
+            feedbackEl.innerText = negativeFeedback[Math.floor(Math.random() * negativeFeedback.length)];
+            feedbackEl.style.color = "red";
+        }
+
+        document.getElementById('score').innerText = score;
+        currentQuestionIndex++;
+        setTimeout(showQuestion, 1500);
+    }
+
+    function startScrambledPhase() {
+        document.getElementById('question-text').innerText = "مرحله دوم: کلمات به هم ریخته";
+        document.getElementById('grid-area').classList.add('hidden');
+        document.getElementById('word-input-area').classList.remove('hidden');
+        showScrambledWord();
+    }
+
+    function showScrambledWord() {
+        if (currentScrambledIndex < scrambledPool.length) {
+            document.getElementById('scrambled-display').innerText = scrambledPool[currentScrambledIndex].display;
+            document.getElementById('word-answer').value = "";
+        } else {
+            endGame();
+        }
+    }
+
+    function checkWordAnswer() {
+        const userAnswer = document.getElementById('word-answer').value.trim();
+        const correctAnswer = scrambledPool[currentScrambledIndex].correct;
+        const feedbackEl = document.getElementById('feedback-text');
+
+        if (userAnswer === correctAnswer) {
+            score++;
+            feedbackEl.innerText = "آفرین! درست بود 🌈";
+            feedbackEl.style.color = "green";
+        } else {
+            score = Math.max(0, score - 1);
+            feedbackEl.innerText = "اشتباه بود، اما تلاش کن! 🌷";
+            feedbackEl.style.color = "red";
+        }
+
+        document.getElementById('score').innerText = score;
+        currentScrambledIndex++;
+        setTimeout(() => {
+            feedbackEl.innerText = "";
+            showScrambledWord();
+        }, 1200);
+    }
+
+    function endGame() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const cert = document.getElementById('certificate');
+        const failMsg = document.getElementById('fail-message');
+        const ansList = document.getElementById('answer-list');
+
+        ansList.innerHTML = "";
+        questions.forEach(q => { ansList.innerHTML += `<p><b>${q.q}</b> ⬅️ ${q.a}</p>`; });
+        scrambledPool.forEach(s => { ansList.innerHTML += `<p><b>حروف ریخته: ${s.display}</b> ⬅️ ${s.correct}</p>`; });
+        document.getElementById('answer-key').style.display = "block";
+
+        if (score >= 17) {
+            cert.style.display = "block";
+            document.getElementById('cert-content').innerHTML = `
+                دانش‌آموز ستاره: <br><b>${studentName}</b><br><br>
+                امتیاز شما: ${score}<br>
+                <span style="color:#e91e63; font-weight:bold;">صد گل و صد ستاره</span><br>
+                <span style="color:#e91e63; font-weight:bold;">گلم نظیر نداره</span>
+            `;
+        } else {
+            failMsg.innerHTML = `دخترم، امتیاز تو ${score} شد.<br>کمی بیشتر تمرین کن تا بتونی تقدیرنامه رو بگیری! ❤️<br>من بهت ایمان دارم! 💪`;
+        }
+    }
+</script>
+
+</body>
+</html>

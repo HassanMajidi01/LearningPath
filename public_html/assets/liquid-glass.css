@@ -1,0 +1,69 @@
+/* MajidiSchool Liquid Glass — functional glass above a calm content layer */
+:root{
+  --glass-fill:rgba(255,255,255,.68);
+  --glass-fill-strong:rgba(255,255,255,.82);
+  --glass-fill-dark:rgba(7,43,88,.72);
+  --glass-border:rgba(255,255,255,.78);
+  --glass-edge:rgba(11,59,120,.14);
+  --glass-highlight:rgba(255,255,255,.92);
+  --glass-shadow:0 18px 54px rgba(11,59,120,.16),0 2px 7px rgba(11,59,120,.08);
+  --glass-shadow-soft:0 10px 30px rgba(11,59,120,.11),inset 0 1px 0 rgba(255,255,255,.72);
+  --glass-radius:24px;
+}
+html{scroll-padding-top:108px}
+body{background-color:#eef7fb;background-image:radial-gradient(circle at 7% 8%,rgba(16,185,232,.20),transparent 30rem),radial-gradient(circle at 92% 18%,rgba(255,201,51,.20),transparent 28rem),linear-gradient(180deg,#f7fbfd 0,#eef7fb 52%,#f8fbfd 100%);background-attachment:fixed}
+main{position:relative;z-index:1}
+
+/* A single floating functional layer for navigation */
+.site-header{top:0;padding:10px 0 0;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.nav-wrap{position:relative;height:70px;padding:0 14px 0 12px;border:1px solid var(--glass-border);border-radius:26px;background:linear-gradient(135deg,rgba(255,255,255,.84),rgba(255,255,255,.56));box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(26px) saturate(155%);backdrop-filter:blur(26px) saturate(155%);overflow:hidden}
+.nav-wrap::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent 4%,var(--glass-highlight) 26% 74%,transparent 96%);pointer-events:none}
+.brand,.desktop-nav,.nav-actions{position:relative;z-index:1}
+.brand img{filter:drop-shadow(0 6px 10px rgba(11,59,120,.13))}
+.desktop-nav{gap:12px;font-size:.83rem}.desktop-nav a{padding:10px 8px;border-radius:13px;transition:background-color .18s ease,transform .18s ease}.desktop-nav a::after{display:none}.desktop-nav a:hover,.desktop-nav a:focus-visible{background:rgba(255,255,255,.72);transform:translateY(-1px)}
+.nav-actions{gap:8px}.icon-link{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid rgba(255,255,255,.72);border-radius:16px;background:rgba(255,255,255,.48);box-shadow:inset 0 1px 0 rgba(255,255,255,.78);white-space:nowrap}.count{flex:0 0 22px}
+.menu-toggle{border-color:var(--glass-border);background:rgba(255,255,255,.54);box-shadow:var(--glass-shadow-soft);-webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%)}
+.mobile-nav{width:var(--shell);margin:8px auto 0;padding:12px;border:1px solid var(--glass-border);border-radius:22px;background:rgba(255,255,255,.78);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(28px) saturate(155%);backdrop-filter:blur(28px) saturate(155%)}
+.mobile-nav a{background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.7);border-radius:15px}
+
+/* Regular and tinted glass controls */
+.button,.course-filter,.coupon button{position:relative;border:1px solid var(--glass-border);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.58));color:var(--navy);box-shadow:var(--glass-shadow-soft);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,background-color .2s ease}
+.button:hover,.course-filter:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 16px 38px rgba(11,59,120,.18),inset 0 1px 0 #fff}
+.button:active,.course-filter:active{transform:scale(.985)}
+.button-dark{border-color:rgba(255,255,255,.22);background:linear-gradient(145deg,rgba(11,59,120,.94),rgba(7,43,88,.82));color:#fff;box-shadow:0 13px 30px rgba(11,59,120,.25),inset 0 1px 0 rgba(255,255,255,.3)}
+.button-light{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.7));color:var(--navy)}
+.button-outline{background:rgba(255,255,255,.35);border-color:rgba(11,59,120,.22)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* Content stays legible while floating above ambient color */
+.hero{margin-top:-80px;padding-top:80px;background:linear-gradient(135deg,#0a3974 0%,#0e4c88 58%,#08799c 130%);border-radius:0 0 36px 36px;box-shadow:0 24px 60px rgba(11,59,120,.18)}
+.hero::before{background-image:radial-gradient(circle at 18% 28%,rgba(255,255,255,.09),transparent 18rem),repeating-linear-gradient(112deg,transparent 0 54px,rgba(255,255,255,.035) 55px 57px,transparent 58px 118px)}
+.hero-actions{flex-wrap:wrap}.hero-actions .text-link{min-height:44px;display:inline-flex;align-items:center;padding:6px 3px}
+.ticker{position:relative;z-index:2;width:min(1100px,calc(100% - 32px));margin:-16px auto 0;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(255,201,51,.82);box-shadow:var(--glass-shadow-soft);-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%)}
+.soft-band{background:rgba(238,246,250,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.product-card,.post-card,.game-grid article,.download-grid article,.feature-grid article,.purchase-steps li,.payment-guide-grid article{border-color:rgba(255,255,255,.82);background:rgba(255,255,255,.86);box-shadow:0 14px 36px rgba(11,59,120,.10),inset 0 1px 0 #fff}
+.product-card:hover{box-shadow:0 22px 48px rgba(11,59,120,.16),inset 0 1px 0 #fff}
+.learning-visual{border-color:rgba(255,255,255,.82);background:linear-gradient(145deg,rgba(223,245,251,.92),rgba(255,255,255,.72));box-shadow:var(--glass-shadow)}
+.private-class-card{border:1px solid rgba(255,255,255,.24);background:linear-gradient(135deg,rgba(11,59,120,.94),rgba(8,77,118,.86));box-shadow:0 28px 70px rgba(11,59,120,.25),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.private-contact{box-shadow:inset 0 1px 0 rgba(255,255,255,.23);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.dark-band,.courses-band{background:linear-gradient(135deg,rgba(8,47,96,.97),rgba(13,68,110,.95))}
+.page-hero{background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(255,255,255,.54));border-bottom:1px solid rgba(255,255,255,.8);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+
+/* Forms, filters and account controls are the functional plane */
+.filters,.order-summary,.checkout-info,.auth-panel,.table-wrap,.product-admin-form,.stat-grid article,.transfer-guide{border:1px solid var(--glass-border);background:var(--glass-fill-strong);box-shadow:var(--glass-shadow-soft);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%)}
+input,select,textarea{border-color:rgba(11,59,120,.16);background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--cyan);box-shadow:0 0 0 4px rgba(16,185,232,.15),0 8px 22px rgba(11,59,120,.08)}
+.payment-option{border-color:rgba(255,255,255,.8);background:rgba(255,255,255,.66);box-shadow:inset 0 1px 0 rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.payment-option:has(input:checked){background:rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(16,185,232,.18),var(--glass-shadow-soft)}
+.account-nav,.admin-nav{border:1px solid var(--glass-border);border-radius:22px;padding:12px;background:var(--glass-fill);box-shadow:var(--glass-shadow-soft);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+.account-nav>a,.admin-nav>a{border-radius:14px}.account-nav>a.active,.account-nav>a:hover,.admin-nav>a:hover{background:linear-gradient(145deg,rgba(11,59,120,.94),rgba(8,77,118,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.admin-nav{color:var(--ink)}.admin-nav h2{color:var(--navy)}
+.course-filter{color:#fff;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.3)}.course-filter.active{background:rgba(255,201,51,.92);color:var(--navy);border-color:rgba(255,255,255,.7)}
+.site-footer{border-top:1px solid rgba(255,255,255,.22);background:linear-gradient(145deg,#062c5b,#0a4677);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+
+@media(max-width:1120px){.desktop-nav{display:none}.menu-toggle{display:grid}}
+@media(max-width:640px){html{scroll-padding-top:88px}.site-header{padding-top:6px}.nav-wrap{height:64px;border-radius:21px;padding-inline:10px}.icon-link{font-size:.78rem;padding-inline:8px}.hero{margin-top:-70px;padding-top:70px;border-radius:0 0 26px 26px}.ticker{width:calc(100% - 24px)}.button:hover,.course-filter:hover{transform:none}.mobile-nav{margin-top:6px;border-radius:18px}.private-class-card{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+@supports not ((-webkit-backdrop-filter:blur(2px)) or (backdrop-filter:blur(2px))){.nav-wrap,.mobile-nav,.button,.course-filter,.filters,.order-summary,.checkout-info,.auth-panel,.table-wrap,.product-admin-form,.stat-grid article,.transfer-guide,.payment-option,.account-nav,.admin-nav{background:#fff}.private-class-card,.dark-band,.courses-band{background:var(--navy)}}
+@media(prefers-contrast:more){.nav-wrap,.mobile-nav,.button,.filters,.order-summary,.checkout-info,.auth-panel,.table-wrap,.product-admin-form,.payment-option,.account-nav,.admin-nav{background:#fff;border-color:var(--navy);box-shadow:none}.button-dark{background:var(--navy);color:#fff}.private-class-card{background:var(--navy)}}
+@media(forced-colors:active){.nav-wrap,.mobile-nav,.button,.course-filter,.private-class-card{forced-color-adjust:auto;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.button,.course-filter,.desktop-nav a,.product-card,input,select,textarea{transition:none!important}.button:hover,.course-filter:hover,.desktop-nav a:hover{transform:none!important}}

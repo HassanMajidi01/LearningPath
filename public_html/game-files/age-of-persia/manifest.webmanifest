@@ -1,0 +1,17 @@
+{
+  "id":"./",
+  "name":"عصر ایران",
+  "short_name":"عصر ایران",
+  "start_url":"./",
+  "scope":"./",
+  "lang":"fa",
+  "dir":"rtl",
+  "display":"standalone",
+  "orientation":"landscape",
+  "theme_color":"#161c19",
+  "background_color":"#141917",
+  "icons":[
+    {"src":"icons/persia-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/persia-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

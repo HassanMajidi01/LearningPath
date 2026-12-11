@@ -1,0 +1,413 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مأموریت قهرمانان مطالعات - دبستان سما</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #ff85a2;
+            --secondary: #a29bfe;
+            --accent: #fdcb6e;
+            --bg: #ffeef8;
+            --success: #00b894;
+            --error: #d63031;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* پس‌زمینه متحرک با وسایل حمل و نقل فانتزی */
+        .bg-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 2.2rem;
+            opacity: 0.25;
+            animation: floatUp 15s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(110vh) rotate(0deg); }
+            to { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        .container {
+            width: 92%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 35px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            border: 8px solid var(--primary);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* هدر بولد و مشخص با رنگ درخواستی */
+        header {
+            background: #ff4757;
+            color: white;
+            padding: 12px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            letter-spacing: 0.5px;
+        }
+
+        /* نوار پیشرفت حرفه‌ای */
+        .progress-container {
+            width: 100%;
+            height: 14px;
+            background: #dfe6e9;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to left, var(--primary), var(--secondary));
+            transition: width 0.4s ease-in-out;
+            border-radius: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 900;
+            color: #636e72;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        h1 { color: #ff3838; font-size: 2.2rem; text-shadow: 2px 2px #fffa65; margin-top: 10px; }
+        h2 { font-size: 1.4rem; color: #2d3436; line-height: 1.6; }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 16px;
+            border: 3px solid var(--secondary);
+            border-radius: 20px;
+            background: white;
+            font-family: 'Vazirmatn';
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:hover {
+            border-color: #00cec9;
+            background: #f8f9fa;
+            transform: translateY(-3px);
+        }
+
+        .btn-start {
+            background: linear-gradient(to bottom, #ff85a2, #ff4757);
+            color: white;
+            padding: 18px 50px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            border: none;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b33939;
+            transition: all 0.1s;
+            font-family: 'Vazirmatn';
+            margin-top: 15px;
+        }
+
+        .btn-start:active { transform: translateY(4px); box-shadow: 0 4px 0 #b33939; }
+
+        /* افکت بارش جشن (ستاره، گل، قلب) */
+        .confetti {
+            position: fixed;
+            top: -50px;
+            font-size: 2rem;
+            z-index: 999;
+            animation: fallDown 2.5s linear forwards;
+        }
+
+        @keyframes fallDown {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* تقدیرنامه بسیار جذاب و شیرین */
+        #certificate {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff0f5 100%);
+            border: 12px double #f1c40f;
+            padding: 30px;
+            border-radius: 25px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(241, 196, 15, 0.4);
+            animation: zoomIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .cert-title { font-size: 2.5rem; color: #d4af37; margin: 0; text-shadow: 1px 1px #fff; }
+        .cert-name { font-size: 2.2rem; color: #ff3838; margin: 15px 0; font-weight: 900; }
+
+        input[type="text"] {
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid var(--primary);
+            width: 80%;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            font-family: 'Vazirmatn';
+            outline: none;
+        }
+
+        .answer-list {
+            text-align: right;
+            background: #f1f2f6;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- پس‌زمینه متحرک وسایل حمل و نقل -->
+<div class="bg-animation" id="bg-animation"></div>
+
+<div class="container">
+    <header>
+        طراح بازی: کبری قربانی ، دبستان دخترانه ی سما ، واحد بندرانزلی
+    </header>
+
+    <!-- صفحه اول / شروع -->
+    <div id="start-screen">
+        <div style="font-size: 4rem; margin-bottom: 5px;">🚂 ✈️ 🚗 🚲</div>
+        <h1>بازی قهرمانان مطالعات</h1>
+        <p style="font-size: 1.2rem; color: #2d3436; font-weight: 700;">
+            دخترم، با دقت به ۱۰ سوال از درس ۸ مطالعات پاسخ بده و اگر امتیازت بالای ۸ شود تقدیرنامه دریافت خواهی کرد.
+        </p>
+        <input type="text" id="user-name" placeholder="نام قشنگت رو اینجا بنویس...">
+        <br>
+        <button class="btn-start" onclick="startGame()">شروع بازی 🚀</button>
+    </div>
+
+    <!-- صفحه بازی -->
+    <div id="game-screen" class="hidden">
+        <div class="stats">
+            <div>سوال <span id="q-number">1</span> از 10</div>
+            <div>امتیاز: <span id="score">0</span></div>
+        </div>
+        
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div id="question-container">
+            <h2 id="question-text">سوال اینجا قرار می‌گیرد...</h2>
+            <div class="option-grid" id="options-container"></div>
+        </div>
+        
+        <div id="feedback-text" style="font-size: 1.4rem; margin-top: 15px; font-weight: 900; min-height: 35px;"></div>
+    </div>
+
+    <!-- صفحه نتیجه و تقدیرنامه -->
+    <div id="result-screen" class="hidden">
+        <div id="certificate">
+            <div style="font-size: 3rem;">👑</div>
+            <div class="cert-title">🌟 تقدیرنامه افتخار 🌟</div>
+            <div class="cert-name" id="cert-name"></div>
+            <p style="font-size: 1.3rem; color: #2d3436; font-weight: 700;">تو با دقت و هوشت در درس مطالعات درخشیدی!</p>
+            <h2 style="color: #e84393; margin: 15px 0;">هزاااران شاخه گل رز تقدیم تو باد 🌹🌹🌹</h2>
+        </div>
+
+        <div id="no-cert" class="hidden">
+            <div style="font-size: 3.5rem;">🌸</div>
+            <h2 id="final-msg" style="color: #e84393;">تلاشت عالی بود دختر گلم!</h2>
+            <p id="final-score-text" style="font-size: 1.3rem; font-weight: bold;"></p>
+        </div>
+
+        <div class="answer-list" id="answer-key">
+            <h3 style="margin-top:0; color: #2d3436;">📖 پاسخنامه صحیح سوالات:</h3>
+        </div>
+
+        <button class="btn-start" style="font-size: 1.2rem; padding: 12px 35px;" onclick="location.reload()">بازی مجدد 🔄</button>
+    </div>
+</div>
+
+<script>
+    // تولید وسایل حمل و نقل متحرک در پس‌زمینه
+    const bgContainer = document.getElementById('bg-animation');
+    const vehicleEmojis = ['🚂', '✈️', '🚗', '🚌', '🚢', '🚲', '🚁', '🚀', '🚊', '⛵'];
+    for (let i = 0; i < 25; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-emoji';
+        span.innerText = vehicleEmojis[Math.floor(Math.random() * vehicleEmojis.length)];
+        span.style.left = Math.random() * 100 + 'vw';
+        span.style.animationDuration = (Math.random() * 12 + 10) + 's';
+        span.style.animationDelay = (Math.random() * 5) + 's';
+        bgContainer.appendChild(span);
+    }
+
+    const questions = [
+        { q: "ما در استان گیلان زندگی می‌کنیم و چون در استان ما شرایط کشت زعفران وجود ندارد، ما ناچاریم از استان‌های دیگر زعفران بخریم. بنابراین زعفران برای ساکنان استان گیلان یک کالای ....... است.", options: ["وارداتی", "صادراتی"], correct: 0 },
+        { q: "مادربزرگ تعریف می‌کند در روزگار قدیم مردم برای رفت‌وآمد از شهری به شهر دیگر از .......... استفاده می‌کردند.", options: ["اتوبوس", "مترو", "اسب و حیوانات", "قطار"], correct: 2 },
+        { q: "کدام گزینه وسیله‌ی حمل‌ونقل درون‌شهری نیست؟", options: ["مترو", "تاکسی", "قطار باربری", "دوچرخه"], correct: 2 },
+        { q: "به خریدوفروش کالا در داخل یک کشور یا با کشورهای دیگر ....... می‌گویند.", options: ["واردات", "بازرگانی", "صادرات"], correct: 1 },
+        { q: "کدام گزینه از صادرات استان گیلان نیست؟", options: ["زیتون", "چای", "پسته", "برنج"], correct: 2 },
+        { q: "همه مکان‌ها به وسیله‌ی ...... به هم متصل می‌شوند.", options: ["خیابان", "راه", "جاده", "راه آهن"], correct: 1 },
+        { q: "در شهرهای بزرگ مناسب‌ترین وسیله برای سفرهای درون‌شهری کدام گزینه است؟", options: ["تاکسی", "اتوبوس", "مترو", "خودروی شخصی"], correct: 2 },
+        { q: "راه‌هایی که در آن مسیر رفت و برگشت با مانع از هم جدا شده‌اند ...... نام دارند.", options: ["آزاد راه", "راه اصلی", "مترو", "راه آهن"], correct: 0 },
+        { q: "به وسایلی که مردم و کالاها را جابه‌جا می‌کنند ...... می‌گویند.", options: ["وسایل حمل‌ونقل", "بازرگانی", "باربری", "سریع‌السیر"], correct: 0 },
+        { q: "کدام گزینه درست است؟", options: ["همه سرنشینان خودرو باید کمربند ایمنی ببندند", "راننده باید از خوردن و صحبت کردن پرهیز کند", "راننده نباید سرعت غیرمجاز برود", "همه موارد"], correct: 3 }
+    ];
+
+    const correctFeedbacks = ["آفرین دختر باهوش و نازنینم! 🌟", "عالی بود، دمت گرم! 💖", "خیلی دقیق و درست! ✨", "هورا! درست گفتی 😍", "تو واقعاً یک قهرمانی! 🌈"];
+    const wrongFeedbacks = ["اشتباه بود ولی فدای سرت، بعدی رو جبران می‌کنی! 💪", "ناراحت نشو گل من، تمرکز کن! 🌸", "دوباره تلاش کن، تو از عهده‌اش برمی‌آی! 😊"];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userName = "";
+
+    function startGame() {
+        userName = document.getElementById('user-name').value.trim();
+        if (!userName) {
+            alert("لطفاً اول نام قشنگت رو بنویس دختر عزیزم ❤️");
+            return;
+        }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    // تابع بارش گل، ستاره و قلب برای پاسخ صحیح
+    function triggerCelebration() {
+        const celebrationItems = ['⭐', '💖', '🌹', '✨', '🌸', '🎈', '💐'];
+        for (let i = 0; i < 20; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.innerText = celebrationItems[Math.floor(Math.random() * celebrationItems.length)];
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.animationDelay = (Math.random() * 0.6) + 's';
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 3000);
+        }
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('q-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('progress-bar').style.width = ((currentQuestionIndex) / questions.length) * 100 + '%';
+        document.getElementById('question-text').innerText = `سوال ${currentQuestionIndex + 1}: ${q.q}`;
+        
+        const optionsDiv = document.getElementById('options-container');
+        optionsDiv.innerHTML = '';
+        document.getElementById('feedback-text').innerText = '';
+
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(choice) {
+        const q = questions[currentQuestionIndex];
+        const feedbackDiv = document.getElementById('feedback-text');
+        
+        // غیرفعال کردن دکمه‌ها موقتاً
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(b => b.disabled = true);
+
+        if (choice === q.correct) {
+            score++;
+            feedbackDiv.innerText = correctFeedbacks[Math.floor(Math.random() * correctFeedbacks.length)];
+            feedbackDiv.style.color = "#00b894";
+            triggerCelebration();
+        } else {
+            score--;
+            feedbackDiv.innerText = wrongFeedbacks[Math.floor(Math.random() * wrongFeedbacks.length)];
+            feedbackDiv.style.color = "#d63031";
+        }
+        
+        document.getElementById('score').innerText = score;
+
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }, 1600);
+    }
+
+    function showResult() {
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('progress-bar').style.width = '100%';
+        
+        const cert = document.getElementById('certificate');
+        const noCert = document.getElementById('no-cert');
+        
+        // ساخت پاسخنامه
+        const answerKey = document.getElementById('answer-key');
+        questions.forEach((q, i) => {
+            const p = document.createElement('p');
+            p.innerHTML = `<strong>سوال ${i+1}:</strong> ${q.options[q.correct]}`;
+            answerKey.appendChild(p);
+        });
+
+        if (score >= 8) {
+            cert.style.display = 'block';
+            noCert.classList.add('hidden');
+            document.getElementById('cert-name').innerText = userName + " عزیز";
+            triggerCelebration(); // جشن بزرگ در پایان برای برندگان
+        } else {
+            cert.style.display = 'none';
+            noCert.classList.remove('hidden');
+            document.getElementById('final-score-text').innerText = `امتیاز نهایی تو: ${score} (برای دریافت تقدیرنامه باید حداقل امتیازت ۸ باشد. دوباره تلاش کن!)`;
+        }
+    }
+</script>
+
+</body>
+</html>

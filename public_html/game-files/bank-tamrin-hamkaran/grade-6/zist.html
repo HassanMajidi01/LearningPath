@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مأموریت نجات دستگاه گوارش</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ff9a8b;--bg2:#7b2d5b;--card:#fff;--ink:#3b1a33;--ok:#1fae6b;--bad:#e5384f;--ac:#ffb703;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--card:#2a1330;--ink:#fde8f1;--bg1:#5b1f4a;--bg2:#1c0a26}}
+:root[data-theme="dark"]{--card:#2a1330;--ink:#fde8f1}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:radial-gradient(circle at 30% 10%,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden}
+#app{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 10px 0 rgba(0,0,0,.18),0 20px 40px rgba(0,0,0,.25);margin:10px 0}
+h1{margin:6px 0;font-weight:900;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25);font-size:clamp(24px,6vw,38px)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:16px;padding:11px 16px;margin:4px;cursor:pointer;color:#fff;background:linear-gradient(#ff5d8f,#d62c6a);box-shadow:0 5px 0 #8f1745;transition:.1s;max-width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8f1745}
+.btn.alt{background:linear-gradient(#3fa9f5,#1b6fc2);box-shadow:0 5px 0 #0f4580}
+.btn.o{background:var(--card);color:var(--ink);box-shadow:0 4px 0 #bbb;border:2px solid #e3b6cc;display:block;width:100%;text-align:right;margin:7px 0}
+.btn.ok{background:var(--ok)!important;color:#fff!important;box-shadow:0 4px 0 #0b6b3f!important}
+.btn.no{background:var(--bad)!important;color:#fff!important;box-shadow:0 4px 0 #8a1226!important;animation:shk .3s}
+.btn.sel{outline:4px solid var(--ac)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.lv{border-radius:20px;padding:14px;text-align:center;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.lv.lock{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.lv big{font-size:46px;display:block;animation:bob 2s ease-in-out infinite}
+.hud{display:flex;gap:8px;align-items:center;color:#fff;font-weight:700;flex-wrap:wrap;justify-content:space-between}
+.bar{height:16px;background:rgba(0,0,0,.3);border-radius:9px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd60a,#2ecc71);transition:width .3s;float:right}
+.stage{display:flex;gap:12px;align-items:center}
+.org{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:52px;background:radial-gradient(circle at 35% 30%,#fff9,transparent 40%),var(--c);box-shadow:inset -8px -10px 18px rgba(0,0,0,.3),0 10px 18px rgba(0,0,0,.3);animation:bob 2s ease-in-out infinite}
+.org.hit{animation:shk .4s}
+.say{position:relative;background:#fff6c7;color:#3b2a00;border-radius:16px;padding:10px 14px;font-weight:700;line-height:1.8;flex:1}
+.say:before{content:"";position:absolute;right:-10px;top:30px;border:10px solid transparent;border-left-color:#fff6c7;transform:rotate(180deg)}
+.why{margin-top:10px;padding:10px;border-radius:14px;background:#ffe3e8;color:#6b0d22;line-height:1.9}
+.good{background:#d9f7e7;color:#0a4d2e}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hp{height:12px;background:#0003;border-radius:8px;overflow:hidden;margin:4px 0}
+.hp i{display:block;height:100%;background:var(--bad);float:right;transition:width .4s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes shk{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #8884}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const tf=(q,v,w)=>({k:'mc',q:q,o:['درست','نادرست'],a:v?0:1,w:w});
+const L=[
+{n:'دهان',e:'👄',c:'#ff7a90',say:'سلام قهرمان! من دهانم؛ شروع گوارش از منه. آماده‌ای؟',t:[
+{k:'mc',q:'کدام آنزیم بزاق، گوارش شیمیایی نشاسته را آغاز می‌کند؟',o:['آمیلاز','پپسین','لیپاز','تریپسین'],a:0,w:'آمیلاز بزاق نشاسته را می‌شکند. پپسین مخصوص معده و پروتئین‌هاست.'},
+tf('جویدن غذا با دندان‌ها نوعی گوارش مکانیکی است.',1,'دندان‌ها غذا را خرد می‌کنند و مولکول‌های آن را تغییر نمی‌دهند؛ پس مکانیکی است.'),
+tf('زبان در گوارش شیمیایی پروتئین‌ها نقش اصلی دارد.',0,'زبان با مخلوط‌کردن غذا و بزاق به تشکیل لقمه کمک می‌کند و آنزیم گوارش پروتئین ندارد.'),
+{k:'match',q:'هر مورد را به نقشش وصل کن:',p:[['دندان','گوارش مکانیکی'],['آمیلاز','گوارش شیمیایی نشاسته'],['زبان','مخلوط‌کردن غذا و تشکیل لقمه'],['لیزوزیم','مقابله با باکتری‌ها']]}]},
+{n:'مری',e:'🧪',c:'#58b4f5',say:'من مری‌ام! لقمه را با حرکات دودی به پایین می‌فرستم.',t:[
+{k:'order',q:'مسیر لقمه را به ترتیب بساز:',p:['دهان','حلق','مری','معده']},
+{k:'mc',q:'حرکات دودی چیست؟',o:['انقباض و استراحت متوالی ماهیچه‌های دیواره لوله گوارش که غذا را به جلو می‌راند','ترشح آنزیم برای گوارش چربی','جذب آب از غذا','تولید صفرا'],a:0,w:'حرکات دودی با انقباض پی‌درپی ماهیچه‌ها، غذا را در لوله گوارش به جلو می‌راند.'},
+{k:'find',q:'عبارت‌های نادرست را پیدا کن (چند مورد)؛ سپس «ثبت» بزن:',s:[['در حلق بلع انجام می‌شود.',1],['حرکات دودی فقط در مری رخ می‌دهد.',0],['اپی‌گلوت هنگام بلع راه مری را می‌بندد.',0],['غذا با حرکات دودی در مری به معده می‌رسد.',1]],w:'حرکات دودی در بخش‌های دیگر لوله گوارش هم هست و اپی‌گلوت هنگام بلع راه نای را می‌بندد (نه مری).'}]},
+{n:'معده',e:'🫃',c:'#ffa94d',say:'من معده‌ام! اسید و پپسین دارم. با دشمن اسید-گریز می‌جنگی؟',t:[
+{k:'mc',q:'اسید معده (HCl) را کدام یاخته‌ها ترشح می‌کنند؟',o:['یاخته‌های کناری','یاخته‌های اصلی','یاخته‌های روده','یاخته‌های کبدی'],a:0,w:'یاخته‌های کناری HCl (و عامل داخلی) ترشح می‌کنند؛ یاخته‌های اصلی پپسینوژن می‌سازند.'},
+{k:'match',q:'ترشح را به یاخته‌اش وصل کن:',p:[['پپسینوژن','یاخته‌های اصلی'],['HCl','یاخته‌های کناری'],['ماده مخاطی','یاخته‌های ترشح‌کننده مخاط']]},
+{k:'mc',boss:'🦠',q:'⚔️ باکتری مهاجم! پپسین چه ماده‌ای را گوارش می‌دهد؟',o:['پروتئین‌ها','نشاسته','چربی‌ها','سلولز'],a:0,w:'پپسین (از پپسینوژن و با کمک HCl فعال می‌شود) پروتئین‌ها را به قطعات کوچک‌تر تبدیل می‌کند.'}]},
+{n:'کبد و لوزالمعده',e:'🫀',c:'#c77dff',say:'ما کبد، کیسه صفرا و لوزالمعده‌ایم؛ تیم ترشحات!',t:[
+{k:'mc',q:'نقش اصلی صفرا چیست؟',o:['امولسیونی کردن چربی‌ها','گوارش شیمیایی پروتئین','تبدیل نشاسته به مالتوز','فعال کردن پپسین'],a:0,w:'صفرا آنزیم ندارد؛ چربی‌ها را به قطرات ریز تبدیل می‌کند تا لیپاز راحت‌تر عمل کند.'},
+tf('صفرا دارای آنزیم گوارشی است.',0,'صفرا آنزیم ندارد و فقط در امولسیونی کردن چربی نقش دارد.'),
+{k:'match',q:'اندام را به کارش وصل کن:',p:[['کبد','تولید صفرا'],['کیسه صفرا','ذخیره صفرا'],['لوزالمعده','ترشح آنزیم‌ها و بی‌کربنات به دوازدهه']]}]},
+{n:'روده باریک',e:'🌀',c:'#2ec4b6',say:'من روده باریکم؛ مرکز اصلی جذب! پرزهایم را ببین.',t:[
+{k:'mc',q:'محل اصلی جذب مواد غذایی کجاست؟',o:['روده باریک','معده','مری','دهان'],a:0,w:'بیشتر جذب مواد مغذی در روده باریک انجام می‌شود.'},
+{k:'mc',q:'پرزها و ریزپرزها چه کاری می‌کنند؟',o:['سطح جذب را بسیار زیاد می‌کنند','اسید ترشح می‌کنند','صفرا می‌سازند','فقط آب جذب می‌کنند'],a:0,w:'پرزها و ریزپرزها سطح تماس و جذب را افزایش می‌دهند.'},
+{k:'match',q:'مواد را به مسیر جذبشان وصل کن:',p:[['گلوکز و آمینواسیدها','مویرگ خونی پرز'],['چربی‌ها','رگ لنفی پرز']]}]},
+{n:'روده بزرگ',e:'🔄',c:'#8ac926',say:'آخرین مأموریت! من روده بزرگم؛ آب و یون‌ها را بازجذب می‌کنم.',t:[
+{k:'mc',q:'در روده بزرگ بیشتر چه موادی جذب می‌شود؟',o:['آب و یون‌ها','پروتئین‌ها','چربی‌ها','نشاسته'],a:0,w:'روده بزرگ آب و یون‌ها را جذب می‌کند؛ جذب اصلی مواد مغذی در روده باریک است.'},
+tf('باکتری‌های مفید روده بزرگ برخی ویتامین‌ها (مانند K) می‌سازند.',1,'باکتری‌های مفید برخی ویتامین‌ها مثل K را می‌سازند.'),
+{k:'order',boss:'👾',q:'⚔️ باس نهایی! مسیر کامل غذا را بچین:',p:['دهان','مری','معده','روده باریک','روده بزرگ']}]}
+];
+const $=s=>document.querySelector(s),A=$('#app');
+let S,cur,ti,time,tmr,qs,wrong,done=[];
+let name='',prog={};try{name=localStorage.getItem('gn')||''}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function loadProg(){try{prog=JSON.parse(localStorage.getItem('gd_'+name)||'{}')}catch(e){prog={}}}loadProg();
+const save=()=>{try{localStorage.setItem('gd_'+name,JSON.stringify(prog))}catch(e){}};
+let ac;function snd(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.value=.08;o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const ok=()=>{snd(660,.12);setTimeout(()=>snd(880,.15),110)},bad=()=>snd(180,.3);
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+
+function login(){clearInterval(tmr);A.innerHTML=`<h1>🧬 مأموریت نجات دستگاه گوارش</h1><div class="card" style="text-align:center"><p style="font-weight:700">نام و نام‌خانوادگی خود را بنویس:</p><input id="nm" maxlength="40" style="font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px solid #e3b6cc;width:90%;text-align:center;background:var(--card);color:var(--ink)"><br><button class="btn" onclick="setName()">شروع بازی ▶</button></div>`}
+function setName(){const v=$('#nm').value.trim();if(v.length<2)return;name=v;try{localStorage.setItem('gn',v)}catch(e){}loadProg();menu()}
+function report(){const tot=Object.values(prog).reduce((a,b)=>a+(b.s||0),0);const m='📋 نتیجه بازی نجات دستگاه گوارش\nنام: '+name+'\n'+L.map((l,i)=>l.n+': '+(prog[i]?fa(prog[i].s)+' امتیاز، دقت '+fa(prog[i].acc)+'٪، '+fa(prog[i].st)+' ستاره':'انجام نشده')).join('\n')+'\nمجموع: '+fa(tot);
+if(navigator.share){navigator.share({text:m}).catch(()=>{})}else{try{navigator.clipboard.writeText(m)}catch(e){}}
+const o=$('#rpt');if(o)o.remove();A.insertAdjacentHTML('beforeend','<div class="card" id="rpt"><b>این متن را برای معلم بفرست:</b><pre style="white-space:pre-wrap;font:inherit;user-select:all">'+esc(m)+'</pre></div>')}
+function menu(){clearInterval(tmr);if(!name)return login();
+const tot=Object.values(prog).reduce((a,b)=>a+(b.s||0),0);
+A.innerHTML=`<h1>🧬 مأموریت نجات دستگاه گوارش</h1>
+<div class="card"><div class="say" style="margin:0">سلام ${esc(name)}، قهرمان زیست دهم! بدن انسان دچار بحران گوارشی شده. شش مأموریت پیش رو داری: از دهان تا روده بزرگ. هر پاسخ غلط ۱۰ ثانیه از زمانت کم می‌کند!</div></div>
+<div class="map">${L.map((l,i)=>{const u=i==0||prog[i-1];const p=prog[i];return `<div class="lv ${u?'':'lock'}" style="background:${l.c}" onclick="${u?`start(${i})`:''}"><big>${l.e}</big>مرحله ${fa(i+1)}: ${l.n}<br>${p?'🏅'+'⭐'.repeat(p.st)+' '+fa(p.s):u?'شروع ▶':'🔒'}</div>`}).join('')}</div>
+<div class="card" style="text-align:center"><button class="btn alt" onclick="report()">📤 ارسال نتیجه به معلم</button><button class="btn alt" onclick="name='';login()">👤 تغییر نام</button></div><div class="card"><b>🏆 جدول امتیازات ${esc(name)}</b><table>${L.map((l,i)=>`<tr><td>${l.e} ${l.n}</td><td>${prog[i]?fa(prog[i].s)+' امتیاز':'—'}</td><td>${prog[i]?fa(prog[i].acc)+'٪ دقت':''}</td></tr>`).join('')}<tr><th>مجموع</th><th colspan=2>${fa(tot)}</th></tr></table>
+<div class="hud" style="color:inherit"><span>پیشرفت کل: ${fa(Object.keys(prog).length)} از ۶</span><div class="bar"><i style="width:${Object.keys(prog).length/6*100}%"></i></div></div></div>`}
+
+function start(i){cur=i;ti=0;S=0;wrong=0;time=60+L[i].t.length*35;qs=0;clearInterval(tmr);
+tmr=setInterval(()=>{time--;if(time<=0){clearInterval(tmr);fail()}upd()},1000);task()}
+function upd(){const b=$('#tb'),t=$('#tt'),s=$('#sc');if(!b)return;b.style.width=Math.max(0,time)/(60+L[cur].t.length*35)*100+'%';t.textContent='⏱ '+fa(Math.max(0,time));s.textContent='⭐ '+fa(S)}
+function pen(){time-=10;wrong++;S=Math.max(0,S-3);bad();const o=$('.org');o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit');upd()}
+function good(){S+=10;ok();upd()}
+function shell(inner,say){const l=L[cur];A.innerHTML=`<div class="hud"><button class="btn alt" onclick="menu()">🏠</button><span id="sc"></span><div class="bar"><i id="tb" style="width:100%"></i></div><span id="tt"></span></div>
+<div class="card"><div class="stage"><div class="org" style="--c:${l.c}">${l.t[ti].boss||l.e}</div><div class="say">${say||l.say}</div></div></div>
+<div class="card"><b>سؤال ${fa(ti+1)} از ${fa(l.t.length)}</b><p style="line-height:2;font-weight:700">${l.t[ti].q}</p><div id="in">${inner}</div><div id="fb"></div></div>`;upd()}
+function fb(m,g){$('#fb').innerHTML=`<div class="why ${g?'good':''}">${m}</div><button class="btn" onclick="next()">ادامه ◀</button>`}
+function next(){qs=0;ti++;if(ti>=L[cur].t.length)win();else task()}
+function task(){const t=L[cur].t[ti];({mc:mc,match:match,order:order,find:find})[t.k](t)}
+
+function mc(t){const idx=t.o.map((_,i)=>i);const ord=t.o.length>2?sh(idx):idx;shell(ord.map(i=>`<button class="btn o" data-i="${i}">${t.o[i]}</button>`).join(''));
+let first=true;document.querySelectorAll('.btn.o').forEach(b=>b.onclick=()=>{if($('#fb').innerHTML)return;const i=+b.dataset.i;
+if(i==t.a){b.classList.add('ok');if(first)good();else S+=4;fb('✅ آفرین! '+t.w,1)}else{b.classList.add('no');pen();first=false;$('#fb').innerHTML='<div class="why">❌ '+t.w+'<br>دوباره تلاش کن!</div>'}})}
+
+function match(t){let sel=null,n=0;const R=sh(t.p.map(p=>p[1]));
+shell(`<div class="grid2"><div>${t.p.map((p,i)=>`<button class="btn o slot" data-l="${i}">${p[0]}<br><small id="s${i}"></small></button>`).join('')}</div><div>${R.map(r=>`<button class="btn alt chip" style="width:100%">${r}</button>`).join('')}</div></div>`);
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.disabled)return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=c});
+document.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{if(!sel||s.classList.contains('ok'))return;const i=+s.dataset.l;
+if(sel.textContent==t.p[i][1]){s.classList.add('ok');$('#s'+i).textContent=sel.textContent;sel.disabled=true;sel.style.opacity=.3;sel=null;good();if(++n==t.p.length)fb('✅ همه را درست وصل کردی!',1)}
+else{pen();s.classList.add('no');setTimeout(()=>s.classList.remove('no'),400);$('#fb').innerHTML='<div class="why">❌ این ترکیب درست نیست. دوباره به نقش هر مورد فکر کن.</div>'}})}
+
+function order(t){let k=0;const R=sh(t.p);shell(`<div id="pa" style="min-height:44px;font-weight:900"></div>`+R.map(r=>`<button class="btn alt oc">${r}</button>`).join(''));
+document.querySelectorAll('.oc').forEach(b=>b.onclick=()=>{if(b.disabled)return;if(b.textContent==t.p[k]){b.disabled=true;b.style.opacity=.3;$('#pa').textContent+=(k?' ← ':'')+b.textContent;good();k++;if(k==t.p.length)fb('✅ مسیر درست ساخته شد!',1)}else{pen();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);$('#fb').innerHTML='<div class="why">❌ ترتیب درست نیست؛ مسیر حرکت غذا را مرور کن.</div>'}})}
+
+function find(t){shell(t.s.map((s,i)=>`<button class="btn o fs" data-i="${i}">${s[0]}</button>`).join('')+`<button class="btn" id="sub">ثبت ✔</button>`);
+document.querySelectorAll('.fs').forEach(b=>b.onclick=()=>b.classList.toggle('sel'));
+$('#sub').onclick=()=>{if($('#fb').innerHTML.includes('ادامه'))return;let all=1;document.querySelectorAll('.fs').forEach(b=>{const w=!t.s[+b.dataset.i][1],s=b.classList.contains('sel');if(w!=s)all=0;b.classList.add(w?'no':'ok')});
+if(all){good();good()}else pen();fb((all?'✅ دقیق بود! ':'❌ همه را درست تشخیص ندادی. ')+t.w,all)}}
+
+function win(){clearInterval(tmr);const n=L[cur].t.length,bonus=Math.max(0,time),tot=S+bonus,acc=Math.round(Math.max(0,1-wrong/(n+wrong))*100),st=wrong==0?3:wrong<3?2:1;
+if(!prog[cur]||prog[cur].s<tot)prog[cur]={s:tot,acc,st};save();ok();
+A.innerHTML=`<div class="card" style="text-align:center"><div class="org" style="--c:${L[cur].c};margin:auto">🏅</div><h2>مأموریت «${L[cur].n}» موفق شد!</h2><p>${'⭐'.repeat(st)}</p><p>امتیاز: ${fa(tot)} (پاداش زمان: ${fa(bonus)})<br>دقت: ${fa(acc)}٪ | خطاها: ${fa(wrong)}</p>
+${cur<5?`<button class="btn" onclick="start(${cur+1})">مرحله بعد ▶</button>`:'<h3>🎉 دستگاه گوارش نجات یافت! تو قهرمان فصل ۲ هستی!</h3>'}<button class="btn alt" onclick="start(${cur})">🔁 تکرار</button><button class="btn alt" onclick="menu()">🏠 نقشه</button></div>`}
+function fail(){bad();A.innerHTML=`<div class="card" style="text-align:center"><div class="org" style="--c:#999;margin:auto">⏰</div><h2>زمان تمام شد!</h2><p>اشکالی ندارد؛ مرور کن و دوباره تلاش کن.</p><button class="btn" onclick="start(${cur})">🔁 تلاش دوباره</button><button class="btn alt" onclick="menu()">🏠 نقشه</button></div>`}
+menu();
+</script>
+</body>
+</html>

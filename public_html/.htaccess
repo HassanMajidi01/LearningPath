@@ -1,0 +1,22 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteRule ^staging\.majidischool\.ir(?:/|$) - [F,L,NC]
+RewriteRule ^(?:app|config|database|resources|storage|tests|bin)/ - [F,L,NC]
+RewriteRule ^\. - [F,L]
+
+# Preserve the public WordPress/WooCommerce URLs after the custom-platform cutover.
+RewriteRule ^blog/shop/?$ /shop [R=301,L,NC]
+RewriteRule ^blog/cart/?$ /cart [R=301,L,NC]
+RewriteRule ^blog/checkout/?$ /checkout [R=301,L,NC]
+RewriteRule ^blog/my-account/?$ /dashboard [R=301,L,NC]
+RewriteRule ^blog/wp-admin/?$ /admin [R=301,L,NC]
+RewriteRule ^blog/wp-login\.php$ /login [R=301,L,NC]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+
+<FilesMatch "^(\.env|composer\.(json|lock)|README\.md)$">
+  Require all denied
+</FilesMatch>

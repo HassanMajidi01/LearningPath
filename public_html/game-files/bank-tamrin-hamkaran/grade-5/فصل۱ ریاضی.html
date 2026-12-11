@@ -1,0 +1,474 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ماجراجویی ریاضی پنجم 🌸</title>
+
+  <style>
+    :root {
+      --pink: #ff5fa2;
+      --purple: #8654d8;
+      --blue: #49bde8;
+      --green: #24b879;
+      --ink: #3f3157;
+      --soft: #fff8fd;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, #fff4a8 0 5%, transparent 5.5%),
+        radial-gradient(circle at 89% 18%, #b6f4e0 0 6%, transparent 6.5%),
+        radial-gradient(circle at 12% 85%, #c8d8ff 0 7%, transparent 7.5%),
+        linear-gradient(135deg, #ffb6d5, #c5b5ff 48%, #8fe2e4);
+    }
+
+    .decoration {
+      position: fixed;
+      z-index: 0;
+      font-size: clamp(36px, 6vw, 72px);
+      opacity: .88;
+      filter: drop-shadow(0 6px 5px #65448b33);
+      animation: float 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .d1 { top: 4%; left: 4%; }
+    .d2 { top: 12%; right: 4%; animation-delay: .7s; }
+    .d3 { bottom: 8%; left: 5%; animation-delay: 1.2s; }
+    .d4 { bottom: 5%; right: 5%; animation-delay: .4s; }
+    .d5 { top: 47%; left: 2%; font-size: 48px; animation-delay: 1.5s; }
+    .d6 { top: 50%; right: 2%; font-size: 48px; animation-delay: .9s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 760px);
+      padding: clamp(18px, 4vw, 34px);
+      background: rgba(255, 255, 255, .96);
+      border: 4px solid white;
+      border-radius: 30px;
+      box-shadow: 0 18px 55px #633d8d45;
+    }
+
+    .designer-box {
+      padding: 15px;
+      margin-bottom: 22px;
+      color: white;
+      line-height: 1.9;
+      font-weight: bold;
+      border-radius: 20px;
+      background: linear-gradient(110deg, #ff4e9b, #8b52e8, #35bfe1);
+      box-shadow: 0 8px 18px #9f48bb38;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      color: #7c42bc;
+      font-size: clamp(23px, 5vw, 34px);
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #78648e;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .input-group {
+      margin: 24px auto 12px;
+      max-width: 450px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #8739a9;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #d8a7ef;
+      border-radius: 18px;
+      outline: none;
+      text-align: center;
+      font-size: 1.1rem;
+      background: #fffaff;
+    }
+
+    input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 4px #ff5fa21f;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .start-btn, .again-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 13px 38px;
+      color: white;
+      border: 0;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #32cc83, #159c68);
+      box-shadow: 0 7px 0 #087555;
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: bold;
+      transition: transform .15s, filter .15s;
+    }
+
+    .start-btn:hover, .again-btn:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.06);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      color: #563c78;
+      font-weight: bold;
+      background: linear-gradient(100deg, #ffe5f2, #e8e3ff, #dcf8ff);
+    }
+
+    .progress-track {
+      height: 12px;
+      margin: 0 0 20px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #eee6f5;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ff64aa, #a069e9, #43c7e4);
+      transition: width .4s ease;
+    }
+
+    .question-text {
+      padding: 20px;
+      margin-bottom: 20px;
+      border-right: 6px solid #ff61a8;
+      border-radius: 17px;
+      background: linear-gradient(110deg, #fff0f7, #f2efff);
+      color: #453459;
+      font-size: 1.2rem;
+      font-weight: bold;
+      line-height: 1.8;
+      text-align: right;
+      white-space: pre-line;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border: 2.5px solid #e2c9f3;
+      border-radius: 18px;
+      background: white;
+      color: #332644;
+      text-align: right;
+      font-size: 1.2rem;
+      font-weight: 900; /* Bold/Clear Options */
+      cursor: pointer;
+      transition: .2s;
+      line-height: 1.5;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateX(-6px);
+      border-color: #ff69aa;
+      background: #fff4fa;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      border-color: #20aa70;
+      background: #e1ffef;
+      color: #13734b;
+    }
+
+    .option-btn.incorrect {
+      border-color: #ed6682;
+      background: #fff0f2;
+      color: #a83250;
+    }
+
+    .feedback {
+      min-height: 35px;
+      margin-top: 18px;
+      color: #188456;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .result-box h2 {
+      color: #8139b5;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .result-message {
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 2px dashed #ff69aa;
+      border-radius: 18px;
+      background: #fff3f9;
+      color: #563569;
+      font-weight: bold;
+      font-size: 1.15rem;
+      line-height: 2;
+      text-align: center;
+      white-space: pre-line;
+    }
+
+    .review-container {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 12px;
+      margin-bottom: 24px;
+      border: 1px solid #e7d9f0;
+      border-radius: 16px;
+      background: #fffaff;
+      text-align: right;
+    }
+
+    .review-item {
+      padding: 14px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .review-item.true { background: #e7fff0; color: #176941; }
+    .review-item.false { background: #fff0f2; color: #9d304b; }
+
+    .flower {
+      position: fixed;
+      top: -50px;
+      z-index: 20;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(420deg);
+        opacity: .15;
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .container { border-radius: 22px; }
+      .option-btn { font-size: 1.1rem; padding: 14px 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="decoration d1" aria-hidden="true">📚</div>
+  <div class="decoration d2" aria-hidden="true">📒</div>
+  <div class="decoration d3" aria-hidden="true">✏️</div>
+  <div class="decoration d4" aria-hidden="true">📖</div>
+  <div class="decoration d5" aria-hidden="true">🖍️</div>
+  <div class="decoration d6" aria-hidden="true">🌸</div>
+
+  <main class="container">
+    <section id="screen-start">
+      <div class="designer-box">
+        طراح سوال: کبری قربانی<br>
+        دبستان دخترانه‌ی سما، واحد انزلی
+      </div>
+      <h1>ماجراجویی ریاضی پنجم 🌈</h1>
+      <p class="subtitle">آماده‌ای باهوشی و تلاش خودت را نشان بدهی؟ ✨</p>
+
+      <div class="input-group">
+        <label for="studentName">نام زیبای من</label>
+        <input id="studentName" type="text" maxlength="40" placeholder="نامت را اینجا بنویس">
+      </div>
+
+      <button class="start-btn" id="startButton">شروع 🌟</button>
+    </section>
+
+    <section id="screen-quiz" class="hidden">
+      <div class="quiz-header">
+        <span id="student-display"></span>
+        <span id="score-display">امتیاز: ۰</span>
+        <span id="question-counter"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-list" id="options-list"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+
+    <section id="screen-result" class="hidden result-box">
+      <h2>آفرین! آزمون تمام شد 🎉</h2>
+      <div class="result-message" id="result-message"></div>
+      <h3 style="text-align: center;">کارنامه‌ی پاسخ‌ها 📝</h3>
+      <div class="review-container" id="review-list"></div>
+      <button class="again-btn" onclick="location.reload()">تلاش دوباره 🌸</button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      { q: "۴۰۰ تا کمتر از ۱۰ تا ۱۰۰تایی می‌شود:", options: ["۶۰۰", "۵۰۰", "۷۰۰", "۹۰۰"], answer: 0 },
+      { q: "پریا ۲ متر و ۴۵ سانتی‌متر و ثنا ۸۰ سانتی‌متر پارچه خریدند. آن‌ها روی هم چقدر پارچه خریدند؟", options: ["۳ متر و ۲۵ سانتی‌متر", "۳ متر و ۵ سانتی‌متر", "۲ متر و ۱۲۵ سانتی‌متر", "۴ متر و ۲۵ سانتی‌متر"], answer: 0 },
+      { q: "آیناز برای مهمانی تولدش ۳ کیلوگرم و ۸۰۰ گرم موز و ۲ کیلوگرم و ۶۰۰ گرم توت‌فرنگی خرید. وزن میوه‌ها روی هم چقدر است؟", options: ["۵ کیلوگرم و ۴۰۰ گرم", "۶ کیلوگرم و ۴۰۰ گرم", "۶ کیلوگرم و ۴۰۰۰ گرم", "۵ کیلوگرم و ۱۴۰۰ گرم"], answer: 1 },
+      { q: "رقیه در تاریخ ۲۹ مهر ۱۴۰۵ به سفر رفت. اگر ۲ سال و ۶ ماه و ۱۰ روز بعد دوباره به سفر برود، تاریخ سفر او چه روزی است؟", options: ["۹ اردیبهشت ۱۴۰۸", "۹ فروردین ۱۴۰۸", "۱۰ اردیبهشت ۱۴۰۸", "۹ خرداد ۱۴۰۸"], answer: 0 },
+      { q: "در الگوی زیر به جای علامت سؤال چه عددی قرار می‌گیرد؟\n۱، ۴، ۹، ۱۶، ...، ...، ...، ...، ؟", options: ["۱۰۰", "۹۰", "۸۱", "۱۲۱"], answer: 2 },
+      { q: "۲ تا چک‌پول ۵۰۰٬۰۰۰ ریالی می‌شود:", options: ["۵۰۰٬۰۰۰ ریال", "۲٬۰۰۰٬۰۰۰ ریال", "۱۰٬۰۰۰٬۰۰۰ ریال", "۱٬۰۰۰٬۰۰۰ ریال"], answer: 3 },
+      { q: "کدام گزینه عدد «سی و چهار میلیارد و دو میلیون و دویست و سه هزار و نهصد و چهل و هفت» را درست نشان می‌دهد؟", options: ["۳۴٬۲۰۲٬۲۰۳٬۹۴۷", "۳۴٬۰۰۲٬۲۰۳٬۹۴۷", "۳٬۴۰۰٬۲۲۰٬۳٬۹۴۷", "۳۴٬۰۰۰٬۲۰۳٬۹۴۷"], answer: 1 },
+      { q: "در عدد ۵۶۸۹۰۱۱۲۴۹، ارزش مکانی رقم ۰ چند است؟", options: ["یکان میلیون", "صدگان", "دهگان هزار", "صدگان هزار"], answer: 3 },
+      { q: "۱٬۰۰۰٬۰۰۰ از ۱۰۰ تا چندتا تشکیل شده است؟", options: ["۱٬۰۰۰", "۱۰۰", "۱۰۰٬۰۰۰", "۱۰٬۰۰۰"], answer: 3 },
+      { q: "حاصل تقسیم زیر کدام گزینه است؟\n۹۴۰۵ ÷ ۱۵ =", options: ["۶۰۷", "۶۲۵", "۶۲۷", "۶۳۷"], answer: 2 },
+      { q: "هلنا ۱ ساعت و ۱۵ دقیقه و ۴۰ ثانیه و لیانا ۱ ساعت و ۲۵ دقیقه و ۵۰ ثانیه ریاضی تمرین کردند. آن‌ها روی هم چقدر ریاضی تمرین کردند؟", options: ["۲ ساعت و ۴۱ دقیقه و ۳۰ ثانیه", "۳ ساعت و ۳۹ دقیقه و ۸۵ ثانیه", "۴ ساعت و ۱۰ دقیقه", "۲ ساعت و ۴۰ دقیقه و ۳۰ ثانیه"], answer: 0 },
+      { q: "هانیه ۱ ساعت و ۳۵ دقیقه و ۴۰ ثانیه در باشگاه ورزش کرد و ساعت ۸ و ۵۰ دقیقه و ۲۰ ثانیه از باشگاه خارج شد. هانیه چه ساعتی وارد باشگاه شده بود؟", options: ["ساعت ۷ و ۱۴ دقیقه و ۴۰ ثانیه", "ساعت ۷ و ۱۵ دقیقه و ۲۰ ثانیه", "ساعت ۶ و ۵۰ دقیقه و ۱۰ ثانیه", "ساعت ۷ و ۲۰ دقیقه"], answer: 0 }
+    ];
+
+    const encouragements = ["آفرین! چه پاسخ درخشانی! 🌟", "درست گفتی، ستاره‌ی ریاضی! ✨", "عالی بود! به خودت افتخار کن! 🌸", "هورا! یک امتیاز دیگر برای تو! 🎉", "چه باهوش و پرتلاشی! 💖"];
+    let currentQuestionIndex = 0, score = 0, studentName = "", userAnswers = [];
+    const $ = (id) => document.getElementById(id);
+
+    $("startButton").addEventListener("click", startQuiz);
+
+    function startQuiz() {
+      const name = $("studentName").value.trim();
+      if (!name) { alert("لطفاً اول نام زیبایت را بنویس 🌸"); $("studentName").focus(); return; }
+      studentName = name;
+      $("student-display").textContent = `دانش‌آموز: ${studentName}`;
+      $("screen-start").classList.add("hidden");
+      $("screen-quiz").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestionIndex];
+      $("question-counter").textContent = `سؤال ${toPersian(currentQuestionIndex + 1)} از ${toPersian(questions.length)}`;
+      $("score-display").textContent = `امتیاز: ${toPersian(score)}`;
+      $("question-text").textContent = q.q;
+      $("feedback").textContent = "";
+      $("progress-bar").style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+      const list = $("options-list");
+      list.replaceChildren();
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${toPersian(idx + 1)}. ${opt}`;
+        btn.addEventListener("click", () => selectAnswer(idx, btn));
+        list.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, btn) {
+      const q = questions[currentQuestionIndex];
+      const btns = [...document.querySelectorAll(".option-btn")];
+      btns.forEach(b => b.disabled = true);
+
+      const correct = idx === q.answer;
+      userAnswers.push({ question: q.q, userAnswer: q.options[idx], correctAnswer: q.options[q.answer], correct });
+
+      if (correct) {
+        score++;
+        btn.classList.add("correct");
+        $("score-display").textContent = `امتیاز: ${toPersian(score)}`;
+        $("feedback").textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+        showerFlowers();
+      } else {
+        btn.classList.add("incorrect");
+        btns[q.answer].classList.add("correct");
+        $("feedback").textContent = "اشکالی ندارد، پاسخ درست را یاد بگیر و ادامه بده 🌱";
+      }
+
+      setTimeout(() => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) loadQuestion();
+        else showResult();
+      }, 1700);
+    }
+
+    function showResult() {
+      $("screen-quiz").classList.add("hidden");
+      $("screen-result").classList.remove("hidden");
+      let msg = score > 8 
+        ? `عزیز دلم ${studentName}، من بهت افتخار می‌کنم، به تلاشت ادامه بده 💖\nامتیاز تو: ${toPersian(score)} از ${toPersian(questions.length)}\nمعلمت: کبری قربانی`
+        : `آفرین ${studentName} عزیز! ممنونم که با تلاش در این آزمون شرکت کردی 🌷\nبا تمرین بیشتر، هر روز بهتر می‌شوی.\nامتیاز تو: ${toPersian(score)} از ${toPersian(questions.length)}\nمعلمت: کبری قربانی`;
+      $("result-message").textContent = msg;
+
+      const rev = $("review-list");
+      rev.replaceChildren();
+      userAnswers.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = `review-item ${item.correct ? "true" : "false"}`;
+        div.innerHTML = `<strong style="font-size: 1.1rem;">سؤال ${toPersian(i + 1)}: </strong> ${item.question}<br>
+                         پاسخ شما: ${item.userAnswer} ${item.correct ? "✅" : "❌"}<br>
+                         ${!item.correct ? `پاسخ درست: ${item.correctAnswer}` : ""}`;
+        rev.appendChild(div);
+      });
+    }
+
+    function showerFlowers() {
+      const fs = ["🌸", "🌺", "🌷", "🌼", "✨", "💮"];
+      for (let i = 0; i < 26; i++) {
+        const f = document.createElement("span");
+        f.className = "flower";
+        f.textContent = fs[Math.floor(Math.random() * fs.length)];
+        f.style.left = `${Math.random() * 100}vw`;
+        f.style.fontSize = `${20 + Math.random() * 24}px`;
+        f.style.animationDuration = `${2 + Math.random() * 2.5}s`;
+        document.body.appendChild(f);
+        setTimeout(() => f.remove(), 4800);
+      }
+    }
+
+    function toPersian(v) { return String(v).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]); }
+  </script>
+<script src="../exercise-shell.js?v=20261022-2"></script>
+</body>
+</html>

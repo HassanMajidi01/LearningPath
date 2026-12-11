@@ -1,0 +1,29 @@
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.querySelector('link[href*="exercise-shell.css"]')) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = '../exercise-shell.css?v=20261022-2';
+    document.head.appendChild(stylesheet);
+  }
+
+  const existingIcon = document.querySelector('link[rel~="icon"]');
+  const icon = existingIcon || document.createElement('link');
+  icon.rel = 'icon';
+  icon.type = 'image/webp';
+  icon.href = '/assets/majidischool-mark.svg?v=2';
+  if (!existingIcon) document.head.appendChild(icon);
+
+  if (document.querySelector('.majidi-exercise-dock')) return;
+
+  const dock = document.createElement('nav');
+  dock.className = 'majidi-exercise-dock';
+  dock.setAttribute('aria-label', 'دسترسی سریع تمرین');
+  dock.innerHTML = `
+    <a href="../../index.html" aria-label="صفحه اصلی مدرسه مجازی مجیدی">
+      <img class="majidi-exercise-home-logo" src="/assets/majidischool-mark.svg?v=2" alt="" width="34" height="34">
+      <span class="majidi-exercise-home-label">مدرسه مجازی مجیدی</span>
+    </a>
+    <a class="majidi-exercise-back" href="../index.html">بازگشت به بانک تمرینات</a>
+  `;
+  document.body.appendChild(dock);
+});
