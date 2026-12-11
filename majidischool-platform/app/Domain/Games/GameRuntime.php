@@ -129,6 +129,10 @@ final class GameRuntime
         header('Access-Control-Allow-Origin: *');
         header('Content-Type: ' . $mime . (str_starts_with($mime, 'text/') ? '; charset=UTF-8' : ''));
         header("Content-Security-Policy: sandbox $sandbox; default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; script-src $base 'unsafe-inline'$legacyCdn; style-src $base 'unsafe-inline'$legacyStyle; img-src $base data: blob:$legacyMedia; font-src $base data:$legacyFonts; media-src $base data: blob:$legacyMedia; connect-src $base; frame-src $nestedFrame; manifest-src $base");
+        if (!$uploaded && LegacyExerciseDocument::supports($prefix, $mime)) {
+            echo LegacyExerciseDocument::render($file, $path, $prefix);
+            return;
+        }
         readfile($file);
     }
 }

@@ -1,9 +1,35 @@
+async function sendExerciseMedia(source, data) {
+    if (!Number.isSafeInteger(data.id)
+        || typeof data.path !== 'string' || data.path.length > 200
+        || !/^assets\/(?:audio\/[\p{L}\p{M}\p{N}_ -]+\.mp3|images\/[\p{L}\p{M}\p{N}_ -]+\.(?:webp|jpe?g))$/u.test(data.path)) {
+        return;
+    }
+
+    let blob = null;
+    try {
+        const response = await fetch('/game-files/tamrin-farsi-aval/' + data.path.split('/').map(encodeURIComponent).join('/'), {
+            credentials: 'omit',
+            redirect: 'error',
+        });
+        if (response.ok && /^(?:audio\/mpeg|image\/(?:webp|jpeg))$/.test(response.headers.get('content-type') || '')) {
+            blob = await response.blob();
+        }
+    } catch {
+        // The child can retry an unavailable media file.
+    }
+    source.postMessage({ type: 'exercise-media-response', id: data.id, blob }, '*');
+}
+
 const preview = document.querySelector('[data-learning-preview]');
 if (preview) {
     window.addEventListener('message', (event) => {
         if (event.source !== preview.contentWindow || event.origin !== 'null') return;
-        if (event.data?.majidiLearning === 1 && event.data.type === 'ready') {
+        const data = event.data;
+        if (data?.majidiLearning !== 1) return;
+        if (data.type === 'ready') {
             document.querySelector('[data-learning-capability]').textContent = 'بازی اتصال رابط ثبت نتیجه را اعلام کرد.';
+        } else if (data.type === 'exercise-media' && preview.dataset.collection === 'tamrin-farsi-aval') {
+            void sendExerciseMedia(event.source, data);
         }
     });
 }
@@ -94,7 +120,9 @@ if (player) {
         const data = event.data;
         if (data?.majidiLearning !== 1) return;
 
-        if (data.type === 'collection' && player.dataset.collection === 'bank-tamrin-hamkaran') {
+        if (data.type === 'exercise-media' && player.dataset.collection === 'tamrin-farsi-aval') {
+            void sendExerciseMedia(event.source, data);
+        } else if (data.type === 'collection' && player.dataset.collection === 'bank-tamrin-hamkaran') {
             location.assign(player.dataset.gameUrl);
         } else if (data.type === 'open' && player.dataset.collection === 'bank-tamrin-hamkaran'
             && permitted.has(data.exercise)) {

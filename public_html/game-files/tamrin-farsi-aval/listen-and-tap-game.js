@@ -121,15 +121,13 @@ function initializeListenAndTapGame(containerSelector, lessonId, report = () => 
 
     function updateScore() { scoreEl.textContent = String(score); }
 
-    let currentAudio = null;
+    const currentAudio = new Audio();
     function playCurrent() {
         const idx = sequence[currentIndex];
         const w = words[idx];
         if (!w) return;
         // play audio once for the current word
-        if (currentAudio) { try { currentAudio.pause(); } catch(e){} }
-        currentAudio = new Audio(w.audio);
-        currentAudio.play().catch(err => console.warn('audio play failed',err));
+        playExerciseAudio(w.audio, currentAudio);
         // allow the student to answer; do not auto-advance — student must press play for next
         answeredThisRound = false;
     }
@@ -161,9 +159,7 @@ function initializeListenAndTapGame(containerSelector, lessonId, report = () => 
             const idx = sequence[replayIdx];
             const w = words[idx];
             if (w) {
-                if (currentAudio) try{ currentAudio.pause(); }catch(e){}
-                currentAudio = new Audio(w.audio);
-                currentAudio.play().catch(()=>{});
+                playExerciseAudio(w.audio, currentAudio);
             }
         }
     });

@@ -53,8 +53,7 @@ function createWordSoundExercise(container, exerciseData, report = () => {}) {
 
     function playWordSound(audioSrc) {
         if (audioSrc) {
-            audioPlayer.src = audioSrc;
-            audioPlayer.play().catch(e => console.error("خطا در پخش صدا:", e));
+            playExerciseAudio(audioSrc, audioPlayer);
         }
     }
 

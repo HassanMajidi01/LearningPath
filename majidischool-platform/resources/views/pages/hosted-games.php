@@ -38,7 +38,7 @@
                             echo $connected ? 'ثبت نتیجه برای این بازی تعریف شده است.' : 'فقط شروع قابل ثبت است.';
                         }
                     ?></p>
-                    <iframe src="<?= e(\Majidi\Domain\Games\GameRuntime::url($game, true)) ?>" data-learning-preview sandbox="allow-scripts<?= empty($game['package_key']) ? ' allow-popups allow-popups-to-escape-sandbox allow-modals' : '' ?>" referrerpolicy="no-referrer" title="<?= e($game['title']) ?>"></iframe>
+                    <iframe src="<?= e(\Majidi\Domain\Games\GameRuntime::url($game, true)) ?>" data-learning-preview data-collection="<?= e(\Majidi\Domain\Games\LearningCatalog::collection($game)) ?>" sandbox="allow-scripts<?= empty($game['package_key']) ? ' allow-popups allow-popups-to-escape-sandbox allow-modals' : '' ?>" referrerpolicy="no-referrer" title="<?= e($game['title']) ?>"></iframe>
                 </section>
             <?php endif; ?>
         <?php endif; ?>
@@ -53,4 +53,4 @@
     </div>
 </section>
 <script src="<?= e(url('/assets/admin-media.js')) ?>" defer></script>
-<script src="<?= e(url('/assets/learning-player.js')) ?>" defer></script>
+<script src="<?= e(url('/assets/learning-player.js?v=2')) ?>" defer></script>

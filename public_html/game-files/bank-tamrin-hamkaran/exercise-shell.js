@@ -5,7 +5,7 @@ window.reportMajidiExercise = (type, metrics) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (!document.querySelector('link[href*="exercise-shell.css"]')) {
+  if (!document.querySelector('link[href*="exercise-shell.css"], style[data-exercise-style="exercise-shell.css"]')) {
     const stylesheet = document.createElement('link');
     stylesheet.rel = 'stylesheet';
     stylesheet.href = '../exercise-shell.css?v=20261022-2';

@@ -28,11 +28,12 @@ function initializeFlashcards(container, words) {
         const cardBack = document.createElement('div');
         cardBack.className = 'flashcard-back';
         cardBack.innerHTML = `
-            <img src="${item.image}" alt="${item.word}">
+            <img alt="${item.word}">
             <p class="word-text">${highlightedWordHTML}</p>
         `;
 
         // ۴. افزودن روی کارت و پشت کارت به محفظه داخلی
+        setExerciseImage(cardBack.querySelector('img'), item.image);
         cardInner.appendChild(cardFront);
         cardInner.appendChild(cardBack);
         card.appendChild(cardInner);
@@ -42,8 +43,7 @@ function initializeFlashcards(container, words) {
             // افزودن/حذف کلاس 'flipped' برای اجرای انیمیشن چرخش
             card.classList.toggle('flipped');
 
-            const audio = new Audio(item.audio);
-            audio.play();
+            playExerciseAudio(item.audio);
         });
 
         // افزودن کارت به صفحه
@@ -94,18 +94,18 @@ function renderFlashcards(flashcardContainer, words) {
         const cardBack = document.createElement('div');
         cardBack.className = 'flashcard-back';
         cardBack.innerHTML = `
-            <img src="${item.image}" alt="${item.word}">
+            <img alt="${item.word}">
             <p class="word-text">${highlightedWordHTML}</p>
         `;
 
+        setExerciseImage(cardBack.querySelector('img'), item.image);
         cardInner.appendChild(cardFront);
         cardInner.appendChild(cardBack);
         card.appendChild(cardInner);
 
         card.addEventListener('click', () => {
             card.classList.toggle('flipped');
-            const audio = new Audio(item.audio);
-            audio.play();
+            playExerciseAudio(item.audio);
         });
 
         flashcardContainer.appendChild(card);

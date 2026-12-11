@@ -33,8 +33,7 @@ function initializeMemoryGame(container, words, report = () => {}) {
                 flippedCards.push(card);
 
                 // پخش صدا
-                const audio = new Audio(item.audio);
-                audio.play();
+                playExerciseAudio(item.audio);
 
                 if (flippedCards.length === 2) {
                     checkForMatch();

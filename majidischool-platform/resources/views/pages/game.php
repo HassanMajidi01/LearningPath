@@ -66,4 +66,4 @@ $collectionLanding = $auto && !$selected;
         </ul>
     </details>
 <?php endif; ?>
-<script src="<?= e(url('/assets/learning-player.js')) ?>" defer></script>
+<script src="<?= e(url('/assets/learning-player.js?v=2')) ?>" defer></script>
