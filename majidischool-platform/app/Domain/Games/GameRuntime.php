@@ -69,7 +69,13 @@ final class GameRuntime
 
     public static function serveFont(string $name): void
     {
-        if ($name !== 'Estedad-VF.woff2') {
+        $fonts = [
+            'Estedad-VF.woff2',
+            'vazirmatn-arabic-wght-normal.woff2',
+            'vazirmatn-latin-ext-wght-normal.woff2',
+            'vazirmatn-latin-wght-normal.woff2',
+        ];
+        if (!in_array($name, $fonts, true)) {
             http_response_code(404);
             return;
         }
@@ -77,7 +83,7 @@ final class GameRuntime
         header('Access-Control-Allow-Origin: *');
         header('Content-Type: font/woff2');
         header('Cache-Control: public, max-age=86400');
-        readfile(dirname(BASE_PATH) . '/public_html/assets/fonts/Estedad-VF.woff2');
+        readfile(dirname(BASE_PATH) . '/public_html/assets/fonts/' . $name);
     }
 
     public static function serve(string $id, string $access, string $encodedPath): void
@@ -110,9 +116,9 @@ final class GameRuntime
         }
 
         $base = Auth::url("/game-runtime/$id/$access/");
-        $legacyFonts = $uploaded ? '' : ' https://fonts.gstatic.com https://v1.fontapi.ir ' . Auth::url('/game-fonts/Estedad-VF.woff2');
+        $legacyFonts = $uploaded ? '' : ' https://fonts.gstatic.com https://v1.fontapi.ir ' . Auth::url('/game-fonts/');
         $legacyCdn = $uploaded ? '' : ' https://cdn.jsdelivr.net';
-        $legacyStyle = $uploaded ? '' : ' https://fonts.googleapis.com https://v1.fontapi.ir';
+        $legacyStyle = $uploaded ? '' : ' https://fonts.googleapis.com https://v1.fontapi.ir ' . Auth::url('/assets/fonts/vazirmatn.css');
         $legacyMedia = $uploaded ? '' : ' https: ' . Auth::url('/assets/');
         $nestedFrame = $uploaded ? "'none'" : 'https://www.aparat.com';
         $sandbox = $uploaded ? 'allow-scripts' : 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-modals';

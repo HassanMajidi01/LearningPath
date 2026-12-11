@@ -23,3 +23,13 @@
 .game-shell [hidden] { display: none; }
 [data-media-preview] { object-fit: contain; max-height: 160px; }
 [data-media-preview][hidden] { display: none; }
+
+.game-shell-collection { height: 100vh; height: 100dvh; }
+.game-shell-collection .game-toolbar { display: none; }
+.game-shell-collection .game-toolbar:has([data-restart-game]:not([hidden])) {
+  display: flex;
+  position: fixed;
+  z-index: 2;
+  inset: auto auto 12px 12px;
+  border-radius: 8px;
+}

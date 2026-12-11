@@ -25,13 +25,14 @@ $canManage = $viewer && in_array((string) $viewer['role'], ['super_admin', 'admi
   <?php if (Config::get('APP_ENV') === 'staging' || !empty($noindex)): ?><meta name="robots" content="noindex,nofollow"><?php endif; ?>
   <link rel="icon" href="<?= e(Auth::url('/assets/majidischool-mark.svg?v=2')) ?>" type="image/svg+xml">
   <link rel="preload" href="<?= e(Auth::url('/assets/fonts/Estedad-VF.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="<?= e(Auth::url('/assets/app.css?v=7')) ?>">
+  <link rel="stylesheet" href="<?= e(Auth::url('/assets/app.css?v=8')) ?>">
   <link rel="stylesheet" href="<?= e(Auth::url('/assets/ui-refresh.css?v=7')) ?>">
   <link rel="stylesheet" href="<?= e(Auth::url('/assets/liquid-glass.css?v=1')) ?>">
   <?php if (!empty($jsonLd)): ?><script nonce="<?= e(Security::cspNonce()) ?>" type="application/ld+json"><?= json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script><?php endif; ?>
 </head>
 <body>
 <a class="skip-link" href="#content">رفتن به محتوای اصلی</a>
+<?php if (empty($hideHeader)): ?>
 <header class="site-header">
   <div class="shell nav-wrap">
     <a class="brand" href="<?= e(Auth::url('/')) ?>"><img src="<?= e(Auth::url('/assets/majidischool-mark.svg?v=2')) ?>" alt="" width="58" height="58"><span><b>MajidiSchool</b><small>مدرسه مجازی مجیدی</small></span></a>
@@ -53,6 +54,7 @@ $canManage = $viewer && in_array((string) $viewer['role'], ['super_admin', 'admi
     <a href="<?= e(Auth::url('/shop')) ?>">فروشگاه</a><a href="<?= e(Auth::url('/games')) ?>">بازی‌ها</a><a href="<?= e(Auth::url('/blog')) ?>">مقالات</a><a href="<?= e(Auth::url('/#courses')) ?>">دوره‌های آموزشی</a><a href="<?= e(Auth::url('/#private-class')) ?>">کلاس خصوصی</a><a href="<?= e(Auth::url('/about')) ?>">درباره من</a><a href="<?= e(Auth::url('/contact')) ?>">تماس</a><a href="<?= e(Auth::url($canManage ? '/admin' : ($viewer ? '/dashboard' : '/login'))) ?>"><?= $canManage ? 'مدیریت سایت' : ($viewer ? 'حساب کاربری' : 'ورود / ثبت‌نام') ?></a>
   </nav>
 </header>
+<?php endif; ?>
 <?php foreach (take_flashes() as $notice): ?><div class="flash <?= e($notice['type']) ?>" role="status"><?= e($notice['message']) ?></div><?php endforeach; ?>
 <main id="content"><?= $content ?></main>
 <?php if (empty($hideFooter)): ?><footer class="site-footer">

@@ -17,7 +17,9 @@ $source = $auto ? $runtime : null;
 $dynamic = !empty($game['learning_exercises']);
 $key = $selected ?: ($collection === null && !$dynamic ? 'game' : '');
 $cover = (string) ($game['cover_path'] ?? '');
+$hideHeader = $auto && !$selected;
 ?>
+<?php if (!$hideHeader): ?>
 <section class="page-hero"><div class="shell">
     <a href="<?= e(url('/games')) ?>">بازگشت به بازی‌های آموزشی</a>
     <?php if ($selected): ?><a href="<?= e(url('/games/' . $game['slug'])) ?>">بازگشت به مجموعه</a><?php endif; ?>
@@ -29,17 +31,8 @@ $cover = (string) ($game['cover_path'] ?? '');
     <?php if (!empty($game['topic'])): ?><p><?= e($game['topic']) ?></p><?php endif; ?>
     <?php if ($game['slug'] === 'age-of-persia'): ?><p>در گوشی، برای شروع دستگاه را افقی کنید.</p><?php endif; ?>
 </div></section>
-<?php if ($collection === 'bank-tamrin-hamkaran' && !$selected): ?>
-    <details class="shell" data-bank-links>
-        <summary>فهرست لینک‌های تمرین</summary>
-        <ul>
-            <?php foreach ($exercises as $exerciseKey => $exercise): ?>
-                <li><a href="<?= e(url('/games/' . $game['slug'] . '?exercise=' . rawurlencode($exerciseKey))) ?>"><?= e($exercise['title']) ?></a></li>
-            <?php endforeach; ?>
-        </ul>
-    </details>
 <?php endif; ?>
-<section class="game-shell"
+<section class="game-shell<?= $hideHeader ? ' game-shell-collection' : '' ?>"
     data-learning-player
     data-collection="<?= e($collection) ?>"
     data-game-url="<?= e(url('/games/' . $game['slug'])) ?>"
@@ -57,4 +50,14 @@ $cover = (string) ($game['cover_path'] ?? '');
         sandbox="allow-scripts<?= empty($game['package_key']) ? ' allow-popups allow-popups-to-escape-sandbox allow-modals' : '' ?>"
         referrerpolicy="no-referrer" allow="fullscreen" allowfullscreen title="<?= e($game['title']) ?>"></iframe>
 </section>
+<?php if ($collection === 'bank-tamrin-hamkaran' && !$selected): ?>
+    <details class="shell" data-bank-links>
+        <summary>فهرست لینک‌های تمرین</summary>
+        <ul>
+            <?php foreach ($exercises as $exerciseKey => $exercise): ?>
+                <li><a href="<?= e(url('/games/' . $game['slug'] . '?exercise=' . rawurlencode($exerciseKey))) ?>"><?= e($exercise['title']) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </details>
+<?php endif; ?>
 <script src="<?= e(url('/assets/learning-player.js')) ?>" defer></script>
