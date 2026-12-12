@@ -2,6 +2,7 @@
 
 - This repository is independent. Working brand: روشنا / Roshna. No domain is registered; brand clearance remains pending.
 - Read README.md and docs/DEVELOPMENT_ROADMAP.md before changes. Never claim a phase complete without tests and evidence.
+- Current Vercel target is a static presentation only at learning-path-alpha.vercel.app. Preserve the complete Django app. After design changes regenerate preview/ with scripts/export_preview.py and validate with node scripts/build-preview.cjs; Vercel deploys dist/, not the Python backend. Never publish local DB, uploads or secrets in this export.
 - Python 3.14, Django 5.2 LTS, server-rendered RTL templates, progressively enhanced JavaScript. Modular monolith; no paid services.
 - Run `.venv/Scripts/python.exe manage.py test` and `manage.py check`. Use migrations for schema changes. Never commit secrets, local data or uploads.
 - Maintain all 12 grades from day one. Tree: grade → optional field → book → topic → content type. Curriculum belongs to a version; sample taxonomy must never be described as officially verified.

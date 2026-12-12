@@ -1,0 +1,10 @@
+{
+  "name": "roshna-static-preview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Static Vercel presentation of the complete Django application in this repository",
+  "scripts": {
+    "build": "node scripts/build-preview.cjs",
+    "test:preview": "node scripts/check-preview.cjs dist"
+  }
+}
