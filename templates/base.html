@@ -1,0 +1,36 @@
+{% load static learning_tags %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page_title|default:'روشنا؛ یادگیری برای همه' }}</title>
+  <meta name="description" content="{{ meta_description|default:'روشنا، خانه یادگیری رایگان و تعاملی برای دانش‌آموزان و معلمان ایران.' }}">
+  {% if noindex %}<meta name="robots" content="noindex,follow">{% endif %}
+  <link rel="canonical" href="{{ site_origin }}{{ request.path }}">
+  <meta property="og:title" content="{{ page_title|default:'روشنا' }}"><meta property="og:type" content="website">
+  <meta property="og:locale" content="fa_IR"><meta property="og:url" content="{{ site_origin }}{{ request.path }}">
+  <meta name="theme-color" content="#176b61">
+  <link rel="icon" href="{% static 'mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script src="{% static 'app.js' %}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">رفتن به محتوای اصلی</a>
+<div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+<header class="site-header glass">
+  <a class="brand" href="{% url 'home' %}" aria-label="روشنا، صفحه اصلی"><img src="{% static 'mark.svg' %}" width="42" height="42" alt=""><span>روشنا<small>یادگیری، برای همه</small></span></a>
+  <nav class="desktop-nav" aria-label="ناوبری اصلی">
+    <a href="{% url 'catalog' %}" {% if '/library/' in request.path or '/grade/' in request.path %}aria-current="page"{% endif %}>بانک یادگیری</a>
+    <a href="{% url 'grades' %}">پایه‌های تحصیلی</a><a href="{% url 'teachers' %}">باشگاه معلمان</a><a href="{% url 'league' %}">لیگ دانش‌آموزی</a>
+  </nav>
+  <div class="header-actions"><a class="support-link" href="{% url 'support' %}">♡ حمایت از ما</a>
+    <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
+    {% if user.is_authenticated %}<a class="button small primary" href="{% url 'dashboard' %}">پنل من <span>↗</span></a>{% else %}<a class="button small primary" href="{% url 'login' %}">ورود / ثبت‌نام <span>↗</span></a>{% endif %}
+  </div>
+</header>
+{% if category and not category.curriculum.verified %}<div class="container notice">این مسیر فعلاً نمونهٔ آزمایشی است؛ فهرست کامل کتاب‌ها و مباحث پس از تطبیق رسمی تکمیل می‌شود.</div>{% endif %}
+{% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+<main id="main">{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="{% static 'mark.svg' %}" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="{% url 'privacy' %}">حریم خصوصی و قوانین</a><a href="{% url 'support' %}">حمایت از آموزش رایگان</a><a href="{% url 'teachers' %}">همراهی معلمان</a></div></div><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
+<nav class="mobile-nav glass" aria-label="ناوبری موبایل"><a href="/">⌂<span>خانه</span></a><a href="{% url 'catalog' %}">▦<span>یادگیری</span></a><a href="{% url 'league' %}">♧<span>لیگ</span></a><a href="{% url 'dashboard' %}">◎<span>پنل من</span></a></nav>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>
