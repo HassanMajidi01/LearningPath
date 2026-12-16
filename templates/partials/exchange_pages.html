@@ -1,0 +1,8 @@
+{% load learning_tags %}
+{% if page.has_other_pages %}
+<nav class="post-meta" aria-label="صفحه‌های گفت‌وگو">
+  {% if page.has_previous %}<a class="text-link" href="?page={{ page.previous_page_number }}">صفحهٔ قبل</a>{% endif %}
+  {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}
+  {% if page.has_next %}<a class="text-link" href="?page={{ page.next_page_number }}">صفحهٔ بعد</a>{% endif %}
+</nav>
+{% endif %}

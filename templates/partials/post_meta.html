@@ -1,0 +1,5 @@
+{% load learning_tags %}
+<div class="post-meta">
+  <strong>{{ post.author.profile.nickname }}</strong>
+  <time datetime="{{ post.created|date:'c' }}">{{ post.created|date:"Y/m/d · H:i"|fa }}</time>
+</div>

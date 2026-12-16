@@ -7,6 +7,8 @@ TYPES = [('games', 'بازی آموزشی'), ('exercises', 'تمرین تعام�
          ('animations', 'انیمیشن'), ('videos', 'ویدیوی آموزشی'), ('quizzes', 'آزمون آنلاین'), ('lessons', 'درس‌نامه')]
 
 class Profile(models.Model):
+    messaging_email = models.EmailField('ایمیل تأییدشده برای پیام خصوصی', blank=True,
+        help_text='فقط پس از احراز معلم بودن، بزرگسالی و مالکیت ایمیل، نشانی حساب را اینجا وارد کنید. برای لغو دسترسی خالی کنید.')
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=10, choices=[('student', 'دانش‌آموز'), ('teacher', 'معلم')])
     nickname = models.CharField(max_length=40)
@@ -142,3 +144,52 @@ class AuditLog(models.Model):
     action = models.CharField(max_length=100)
     target = models.CharField(max_length=200)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TeacherPost(models.Model):
+    likes = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='liked_experiences')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    thread = models.ForeignKey('self', null=True, blank=True, related_name='comments', on_delete=models.CASCADE)
+    title = models.CharField(max_length=140, blank=True)
+    body = models.TextField(max_length=4000)
+    created = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, default='published', db_index=True, choices=[
+        ('published', 'منتشرشده'), ('disabled', 'غیرفعال'),
+    ])
+
+    class Meta:
+        ordering = ['-created', '-pk']
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(thread__isnull=True) & ~models.Q(title='')) |
+                          models.Q(thread__isnull=False, title=''),
+                name='teacher_title_only_on_thread',
+            )
+        ]
+
+
+class DirectMessage(models.Model):
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_messages')
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='received_messages')
+    body = models.TextField(max_length=4000)
+    created = models.DateTimeField(auto_now_add=True)
+    read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['-created', '-pk']
+        constraints = [models.CheckConstraint(condition=~models.Q(sender=models.F('recipient')), name='distinct_message_users')]
+
+
+class ResourceComment(models.Model):
+    content = models.ForeignKey(Content, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    body = models.TextField(max_length=4000)
+    created = models.DateTimeField(auto_now_add=True)
+    status = models.CharField('وضعیت', max_length=10, default='pending', choices=[
+        ('pending', 'در انتظار بررسی'), ('published', 'منتشرشده'), ('disabled', 'غیرفعال'),
+    ])
+
+    class Meta:
+        ordering = ['-created', '-pk']
+        verbose_name = 'نظر بازی و تمرین'
+        verbose_name_plural = 'نظرات بازی و تمرین'

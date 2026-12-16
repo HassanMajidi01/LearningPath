@@ -21,6 +21,26 @@ class ActivityAdmin(admin.ModelAdmin):
     readonly_fields = ['id','user','content','started_at','last_heartbeat','active_seconds','scrolled','valid_at']
     def has_add_permission(self,request): return False
 
-for model in [Profile,Curriculum,ContentVersion,Reaction,ActivityDay,ActivityRule,QuizAttempt,Report,AuditLog]:
+from .models import ResourceComment
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ['nickname', 'user', 'role']
+    search_fields = ['nickname', 'user__username']
+    list_filter = ['role']
+
+
+@admin.register(ResourceComment)
+class ResourceCommentAdmin(admin.ModelAdmin):
+    list_display = ['content', 'author', 'created', 'status']
+    list_filter = ['status']
+    readonly_fields = ['content', 'author', 'created', 'body']
+
+    def has_add_permission(self, request):
+        return False
+
+
+for model in [Curriculum,ContentVersion,Reaction,ActivityDay,ActivityRule,QuizAttempt,Report,AuditLog]:
     admin.site.register(model)
 admin.site.site_header = 'روشنا | مدیریت پلتفرم'

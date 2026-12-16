@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container narrow page-top exchange">
+  <a class="text-link" href="{% url 'dashboard' %}">پنل مدیریت ←</a>
+  <h1>{{ page_title }}</h1>
+  <p>نوشته‌های حاوی مشخصات دانش‌آموزان یا اطلاعات تماس را غیرفعال کنید.</p>
+  {% for post in page %}
+    <article class="post-card">
+      {% include 'partials/post_meta.html' %}
+      <h2>{% if post.thread_id %}نظر دربارهٔ <a class="text-link" href="{% url 'discussion' post.thread_id %}">{{ post.thread.title }}</a>{% else %}{{ post.title }}{% endif %}</h2>
+      <p>{{ post.body|linebreaksbr }}</p>
+      <form method="post" class="post-meta">
+        {% csrf_token %}
+        <input type="hidden" name="post" value="{{ post.pk }}">
+        <button class="button danger" name="action" value="disabled">غیرفعال‌سازی{% if not post.thread_id %} تجربه و همهٔ نظرها{% endif %}</button>
+      </form>
+    </article>
+  {% empty %}
+    <p>نوشته‌ای در این فهرست نیست.</p>
+  {% endfor %}
+  {% include 'partials/exchange_pages.html' %}
+</section>
+{% endblock %}

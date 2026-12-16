@@ -1,0 +1,8 @@
+{% load learning_tags %}
+{% if user.profile.role == 'teacher' %}
+<form method="post" action="{% url 'like-experience' post.pk %}">
+  {% csrf_token %}
+  {% if not thread %}<input type="hidden" name="feed" value="1"><input type="hidden" name="page" value="{{ page.number }}">{% endif %}
+  <button class="button secondary small {% if post.liked %}active{% endif %}" aria-pressed="{{ post.liked|yesno:'true,false' }}" name="action" value="{{ post.liked|yesno:'unlike,like' }}">{{ post.liked|yesno:'♥,♡' }} {{ post.like_count|fa }} پسند</button>
+</form>
+{% else %}<span>{{ post.like_count|fa }} پسند</span>{% endif %}

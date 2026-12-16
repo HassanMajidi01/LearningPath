@@ -2,9 +2,16 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
-from learning import views
+from learning import views, community
 
 urlpatterns = [
+    path('content/<slug:slug>/comments/', community.comment, name='resource-comment'),
+    path('dashboard/exchange/<int:pk>/like/', community.like, name='like-experience'),
+    path('dashboard/messages/', community.inbox, name='inbox'),
+    path('dashboard/messages/<int:pk>/', community.inbox, name='conversation'),
+    path('dashboard/exchange/', views.exchange, name='exchange'),
+    path('dashboard/exchange/<int:pk>/', views.exchange, name='discussion'),
+    path('dashboard/exchange/review/', views.review_exchange, name='review-exchange'),
     path('',views.home,name='home'),path('grades/',views.catalog,name='grades'),
     path('library/',views.catalog,name='catalog'),path('grade/<path:path>/',views.catalog,name='category'),
     path('content/<slug:slug>/',views.content,name='content'),

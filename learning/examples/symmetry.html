@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کارگاه تقارن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top left,#c5efea,transparent 60%),linear-gradient(130deg,#f3fffc,#deefff);color:#123955;font:14px/1.65 Tahoma,sans-serif}
+main{margin:auto;width:min(100%,580px);padding:12px;display:grid;justify-items:center;gap:9px}
+header,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+header{max-width:450px}
+button,select{border:1px solid #a5cbd6;color:#134659;background:#ffffffed;font:inherit;font-weight:bold;border-radius:16px;min-height:40px;padding:6px 12px;cursor:pointer;box-shadow:inset 0 2px 2px #fff6,0 3px 6px #0358870c}
+select{padding:4px 8px}
+#round{color:#006c62;font-size:17px;font-weight:bold}
+p{margin:0;text-align:center}
+.board{direction:ltr;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:4px;position:relative;
+ width:min(100%,calc((100vh - 220px) * var(--ratio)),calc(54px * var(--cols)));min-width:min(100%,calc(30px * var(--cols)));
+ padding:8px;border-radius:18px;background:#ffffffa8;border:1px solid white;box-shadow:0 10px 24px #135f871c}
+.board::after{content:"";position:absolute;pointer-events:none;border-radius:4px}
+.vertical::after{inset:3px auto 3px calc(50% - 1.5px);border-left:3px dashed #b65413}
+.horizontal::after{inset:calc(50% - 1.5px) 3px auto;border-top:3px dashed #b65413}
+.cell{display:grid;place-items:center;min-height:0;min-width:0;padding:0;aspect-ratio:1;border-radius:19%;background:white;border-color:#adcbd9;box-shadow:inset 0 -2px 2px #aed2e63b;touch-action:manipulation}
+.source{background:#dfebf1;cursor:default;border-color:transparent}
+.fixed,.on{background:linear-gradient(155deg,#28c2a4,#007c73);border-color:#00766c;box-shadow:inset 0 2px 3px #ffffff73,0 2px 4px #0b697326}
+.on{background:linear-gradient(155deg,#44a4f6,#1556be);border-color:#155fc1}
+.fixed::before,.on::before{content:"";width:24%;aspect-ratio:1;border-radius:50%;background:#fff}
+.cell.hint{outline:3px solid #b65413;outline-offset:-3px}
+button:focus-visible,select:focus-visible{outline:3px solid #152547;outline-offset:1px;z-index:2}
+.actions{max-width:460px;justify-content:center;flex-wrap:wrap}
+#check,#next{color:white;background:#006c62;border-color:transparent}
+#next{background:#1758ac}
+#feedback{min-height:25px;font-weight:bold;color:#15526b}
+.solved #feedback{color:#006644}
+.solved .on{background:linear-gradient(155deg,#28c2a4,#007c73);border-color:#00766c}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.94)}}
+@media(max-width:480px),(max-height:500px){
+ body{font-size:12px}main{padding:8px;gap:7px}
+ button,select{padding:5px 7px;min-height:36px;border-radius:12px}
+ .actions{gap:5px}#round{font-size:15px}
+ .board{padding:5px;gap:3px;width:min(100%,calc((100vh - 188px) * var(--ratio)),calc(50px * var(--cols)));min-width:min(100%,calc(27px * var(--cols)))}
+}
+@media(max-width:327px){.actions{display:grid;grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){
+ .on{animation:pop .2s ease-out}
+ .solved .board{animation:pop .4s ease-out}
+ @keyframes pop{50%{transform:scale(.95)}}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span id="round"></span>
+    <label>سطح <select id="level"><option value="0">ساده</option><option value="1">متوسط</option><option value="2">چالشی</option></select></label>
+  </header>
+  <p id="instruction"></p>
+  <div id="board" class="board" role="group" aria-labelledby="instruction"></div>
+  <div class="actions">
+    <button id="check">بررسی تقارن</button>
+    <button id="hint">راهنما</button>
+    <button id="clear">پاک کردن</button>
+    <button id="next">تمرین بعدی</button>
+  </div>
+  <p id="feedback" role="status"></p>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const board = byId('board'), feedback = byId('feedback'), level = byId('level');
+const fa = n => n.toLocaleString('fa-IR');
+const random = n => Math.floor(Math.random() * n);
+const recent = [];
+let rows, cols, horizontal, pattern, round = 0;
+
+function mirror(i) {
+  const x = i % cols, y = Math.floor(i / cols);
+  return horizontal ? (rows - 1 - y) * cols + x : y * cols + cols - 1 - x;
+}
+
+function source(i) {
+  return horizontal ? i < rows * cols / 2 : i % cols < cols / 2;
+}
+
+// Grow a connected shape from the mirror line, without wrapping across rows.
+function generate() {
+  const start = horizontal ? (rows / 2 - 1) * cols + random(cols)
+                           : random(rows) * cols + cols / 2 - 1;
+  const shape = new Set([start]);
+  const frontier = new Set();
+  const goal = Math.floor(rows * cols * (.16 + Math.random() * .16));
+  let current = start;
+  while (shape.size < goal) {
+    for (const i of [current - cols, current + cols, current - 1, current + 1]) {
+      if (i < 0 || i >= rows * cols || !source(i) || shape.has(i)) continue;
+      if (Math.abs(i % cols - current % cols) > 1) continue;
+      frontier.add(i);
+    }
+    current = [...frontier][random(frontier.size)];
+    frontier.delete(current);
+    shape.add(current);
+  }
+  return shape;
+}
+
+function resetFeedback() {
+  document.body.classList.remove('solved');
+  feedback.textContent = '';
+  board.querySelectorAll('.hint').forEach(cell => cell.classList.remove('hint'));
+}
+
+function exercise() {
+  resetFeedback();
+  const difficulty = Number(level.value);
+  rows = 4 + 2 * difficulty;
+  cols = rows + 2;
+  horizontal = difficulty > 0 && !horizontal;
+  let key;
+  do {
+    pattern = generate();
+    key = [cols, horizontal, ...[...pattern].sort((a,b) => a-b)].join(':');
+  } while (recent.includes(key));
+  recent.push(key);
+  if (recent.length > 40) recent.shift();
+  byId('round').textContent = 'تمرین ' + fa(++round);
+  byId('instruction').textContent = horizontal
+    ? 'خانه‌های پایین خط را مثل تصویر آینه‌ای بالای خط رنگ کن.'
+    : 'خانه‌های سمت راست خط را قرینهٔ سمت چپ رنگ کن.';
+  board.className = 'board ' + (horizontal ? 'horizontal' : 'vertical');
+  board.style.setProperty('--cols', cols);
+  board.style.setProperty('--ratio', cols / rows);
+  board.replaceChildren();
+  for (let i = 0; i < rows * cols; i++) {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cell';
+    let label = 'ردیف ' + fa(Math.floor(i / cols) + 1) + '، ستون ' + fa(i % cols + 1) + ' از چپ';
+    if (source(i)) {
+      cell.disabled = true;
+      cell.classList.add('source');
+      if (pattern.has(i)) cell.classList.add('fixed');
+      label += pattern.has(i) ? '، رنگی' : '، خالی';
+    } else {
+      cell.setAttribute('aria-pressed','false');
+      cell.onclick = () => {
+        resetFeedback();
+        cell.setAttribute('aria-pressed', cell.classList.toggle('on'));
+      };
+    }
+    cell.setAttribute('aria-label', label);
+    board.append(cell);
+  }
+}
+
+function check(hint) {
+  resetFeedback();
+  const errors = [];
+  for (let i = 0; i < board.children.length; i++) {
+    if (!source(i) && board.children[i].classList.contains('on') !== pattern.has(mirror(i))) {
+      errors.push(i);
+    }
+  }
+  if (!errors.length) {
+    document.body.classList.add('solved');
+    feedback.textContent = 'آفرین! دو نیمه قرینه‌اند. آمادهٔ تمرین بعدی هستی؟';
+  } else if (hint) {
+    const i = errors[0];
+    board.children[i].classList.add('hint');
+    board.children[mirror(i)].classList.add('hint');
+    feedback.textContent = pattern.has(mirror(i)) ? 'خانهٔ مشخص‌شده را رنگ کن.' : 'رنگ خانهٔ مشخص‌شده را بردار.';
+  } else {
+    feedback.textContent = 'دوباره نگاه کن! ' + fa(errors.length) + ' خانه نیاز به تغییر دارد.';
+  }
+}
+byId('check').onclick = () => check(false);
+byId('hint').onclick = () => check(true);
+byId('clear').onclick = () => {
+  resetFeedback();
+  for (const cell of board.querySelectorAll('.on')) {
+    cell.classList.remove('on');
+    cell.setAttribute('aria-pressed','false');
+  }
+};
+byId('next').onclick = level.onchange = exercise;
+exercise();
+</script>
+</body>
+</html>

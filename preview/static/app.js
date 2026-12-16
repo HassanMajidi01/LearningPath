@@ -19,7 +19,16 @@ async function startActivity(){
 }
 $('#start-player')?.addEventListener('click',()=>{
   const frame=$('#learning-frame'),button=$('#start-player');button.disabled=true;button.textContent='در حال آماده‌شدن...';
-  frame.addEventListener('load',()=>{loaded=true;frame.hidden=false;$('.player-cover').hidden=true;startActivity();},{once:true});
+  frame.addEventListener('load',()=>{
+    loaded=true;
+    frame.hidden=false;
+    $('.player-cover').hidden=true;
+    const nav=$('.mobile-nav');
+    if(nav?.offsetHeight && frame.getBoundingClientRect().bottom > nav.getBoundingClientRect().top){
+      frame.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    startActivity();
+  },{once:true});
   frame.src=button.dataset.src;
   setTimeout(()=>{if(!loaded){button.disabled=false;button.textContent='بارگذاری طول کشید؛ دوباره تلاش کن';}},12000);
 });
@@ -69,4 +78,36 @@ if(publishForm){
   function drawQuiz(){const root=$('#quiz-builder');root.replaceChildren();questions.forEach((q,i)=>{const panel=document.createElement('div');panel.className='editor-question';const prompt=document.createElement('input');prompt.placeholder='صورت پرسش';prompt.setAttribute('aria-label','صورت پرسش '+(i+1));prompt.value=q.prompt;prompt.addEventListener('input',()=>q.prompt=prompt.value);panel.append(prompt);q.options.forEach((value,j)=>{const option=document.createElement('input');option.placeholder='گزینه '+(j+1);option.setAttribute('aria-label','گزینه '+(j+1));option.value=value;option.addEventListener('input',()=>q.options[j]=option.value);panel.append(option);});const label=document.createElement('label');label.textContent='پاسخ صحیح';const correct=document.createElement('select');q.options.forEach((_,j)=>{const option=document.createElement('option');option.value=j;option.textContent='گزینه '+(j+1);option.selected=q.correct===j;correct.append(option);});correct.addEventListener('change',()=>q.correct=Number(correct.value));label.append(correct);panel.append(label);const remove=document.createElement('button');remove.type='button';remove.className='button secondary';remove.textContent='حذف پرسش';remove.addEventListener('click',()=>{questions.splice(i,1);drawQuiz();});panel.append(remove);root.append(panel);});}
   $('#add-question').addEventListener('click',()=>{questions.push({prompt:'',options:['','','',''],correct:0});drawQuiz();});drawQuiz();
   publishForm.addEventListener('submit',()=>{if(questions.length)$('#id_quiz_json').value=JSON.stringify(questions);});
+}
+
+// The lens is decorative. Navigation and all page content work without motion.
+const lens = $('.lens');
+const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
+if (lens) {
+  const resetLight = () => {
+    lens.style.removeProperty('--light-x');
+    lens.style.removeProperty('--light-y');
+  };
+  lens.addEventListener('pointermove', event => {
+    if (!allowMotion.matches || event.pointerType !== 'mouse') return;
+    const bounds = lens.getBoundingClientRect();
+    lens.style.setProperty('--light-x', (event.clientX - bounds.left) / bounds.width * 100 + '%');
+    lens.style.setProperty('--light-y', (event.clientY - bounds.top) / bounds.height * 100 + '%');
+  });
+  lens.addEventListener('pointerleave', resetLight);
+  allowMotion.addEventListener('change', resetLight);
+}
+
+if (allowMotion.matches && 'IntersectionObserver' in window && Element.prototype.animate) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      reveal.unobserve(entry.target);
+      if (allowMotion.matches && entry.boundingClientRect.top > 0) {
+        entry.target.animate([{transform:'translateY(14px)',opacity:.75},{transform:'translateY(0)',opacity:1}],
+          {duration:420,easing:'cubic-bezier(.2,.7,.2,1)'});
+      }
+    }
+  });
+  $$('.grade-grid,.type-grid,.content-grid,.community-grid,.dashboard-grid').forEach(grid=>reveal.observe(grid));
 }

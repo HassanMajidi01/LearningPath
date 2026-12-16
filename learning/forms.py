@@ -1,18 +1,39 @@
 import json
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from .models import Category, Content, Profile, TYPES
 from .services import clean_lesson, embed_url
 
+class TeacherLoginForm(AuthenticationForm):
+    email = forms.EmailField(label='ایمیل معلم (فقط اگر قبلاً ثبت نکرده‌اید)', required=False, max_length=254)
+
+    def clean(self):
+        data = super().clean()
+        user = self.get_user()
+        if user and getattr(getattr(user, 'profile', None), 'role', None) == 'teacher':
+            if not user.email and not data.get('email'):
+                self.add_error('email', 'برای اولین ورود معلم، ایمیل خود را وارد کنید.')
+        return data
+
+
 class RegisterForm(UserCreationForm):
+    email = forms.EmailField(label='ایمیل (فقط برای معلمان الزامی است)', required=False, max_length=254)
+
+    def clean_email(self):
+        if self.cleaned_data.get('role') != 'teacher':
+            return ''
+        if not self.cleaned_data.get('email'):
+            raise ValidationError('ایمیل معلم را وارد کنید.')
+        return self.cleaned_data['email']
+
     role = forms.ChoiceField(label='نقش شما', choices=[('student','دانش‌آموز'),('teacher','معلم')])
     nickname = forms.CharField(label='نام نمایشی / نام مستعار', max_length=40)
     grade = forms.TypedChoiceField(label='پایه تحصیلی', choices=[(i, str(i)) for i in range(1,13)], coerce=int)
     class Meta:
         model = User
-        fields = ['username','nickname','role','grade','password1','password2']
+        fields = ['username','nickname','role','email','grade','password1','password2']
 
 class ProfileForm(forms.ModelForm):
     grade = forms.TypedChoiceField(label='پایه تحصیلی', choices=[(i,str(i)) for i in range(1,13)],coerce=int)
@@ -64,3 +85,19 @@ class PublishForm(forms.Form):
                 data['quiz'] = questions
             except (ValueError,TypeError,KeyError): self.add_error('quiz_json','حداقل یک پرسش با ۲ تا ۶ گزینه و پاسخ صحیح بسازید.')
         return data
+
+
+class CommentForm(forms.Form):
+    body = forms.CharField(label='نظر شما', max_length=4000, widget=forms.Textarea(attrs={'rows': 5}))
+
+
+class ExperienceForm(CommentForm):
+    title = forms.CharField(label='عنوان تجربه', max_length=140)
+    body = forms.CharField(label='شرح تجربه', max_length=4000, widget=forms.Textarea(attrs={
+        'rows': 7, 'placeholder': 'در کلاس با چه مسئله‌ای روبه‌رو شدی؟ چه روشی را امتحان کردی و چه نتیجه‌ای گرفتی؟',
+    }))
+    field_order = ['title', 'body']
+
+
+class MessageForm(forms.Form):
+    body = forms.CharField(label='پیام خصوصی', max_length=4000, widget=forms.Textarea(attrs={'rows': 4}))

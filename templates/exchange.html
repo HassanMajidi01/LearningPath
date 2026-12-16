@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load learning_tags %}
+{% block content %}
+<section class="container narrow page-top exchange">
+  {% if thread %}
+    <a class="text-link" href="{% url 'exchange' %}">بازگشت به تجربه‌های معلمان ←</a>
+    <article class="post-card">
+      {% include 'partials/post_meta.html' with post=thread %}
+      <h1>{{ thread.title }}</h1>
+      <p>{{ thread.body|linebreaksbr }}</p>
+      {% include 'partials/experience_like.html' with post=thread %}
+    </article>
+  {% else %}
+    <a class="text-link" href="{% url 'dashboard' %}">پنل من ←</a>
+    <h1>تبادل تجربه معلمان</h1>
+    {% if user.profile.role == 'teacher' %}<a class="text-link" href="{% url 'inbox' %}">پیام‌های خصوصی ←</a>{% endif %}
+    <p>کدام روش در کلاس تو جواب داد؟ از چالش‌ها و چیزهایی که یاد گرفتی برای همکارانت بنویس.</p>
+  {% endif %}
+  {% if form %}
+    <details class="post-card composer" {% if form.errors %}open{% endif %}>
+      <summary>{% if thread %}نوشتن نظر{% else %}نوشتن تجربهٔ تازه{% endif %}</summary>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <p>نام دانش‌آموز، مشخصات مدرسه یا اطلاعات تماس را ننویس. نوشته بلافاصله با نام نمایشی تو برای معلم‌ها منتشر می‌شود.</p>
+        <button class="button primary">{% if thread %}انتشار نظر{% else %}انتشار تجربه{% endif %}</button>
+      </form>
+    </details>
+  {% endif %}
+  <h2>{% if thread %}نظرهای همکاران{% else %}تجربه‌های تازه{% endif %}</h2>
+  {% for post in page %}
+    <article class="post-card" id="post-{{ post.pk }}">
+      {% include 'partials/post_meta.html' %}
+      {% if thread %}
+        <p>{{ post.body|linebreaksbr }}</p>
+      {% else %}
+        <h3><a href="{% url 'discussion' post.pk %}">{{ post.title }}</a></h3>
+        <p>{{ post.body|truncatechars:240 }}</p>
+        {% include 'partials/experience_like.html' %}
+        <a class="text-link" href="{% url 'discussion' post.pk %}">خواندن تجربه و {{ post.total|fa }} نظر ←</a>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p class="post-card">{% if thread %}هنوز نظری ثبت نشده است.{% else %}هنوز تجربه‌ای برای نمایش نیست.{% endif %}</p>
+  {% endfor %}
+  {% include 'partials/exchange_pages.html' %}
+</section>
+{% endblock %}

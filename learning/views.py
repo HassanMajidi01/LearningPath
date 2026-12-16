@@ -6,7 +6,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import AuthenticationForm
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -18,8 +17,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.views.decorators.http import require_POST
-from .forms import ProfileForm, PublishForm, RegisterForm
-from .models import (ActivityDay, ActivityLock, ActivitySession, AuditLog, Category, Content, ContentVersion, Profile, QuizAttempt, Reaction, Report, TYPES)
+from .forms import TeacherLoginForm, CommentForm, ExperienceForm, ProfileForm, PublishForm, RegisterForm
+from .models import (ActivityDay, ActivityLock, ActivitySession, AuditLog, Category, Content, ContentVersion, Profile, QuizAttempt, Reaction, Report, TeacherPost, TYPES)
 from .services import (embed_url, normalize, sandbox_url, save_image, save_package, start_activity, streak, streak_for_days, tick_activity)
 
 def role_required(role):
@@ -99,7 +98,11 @@ def content(request, slug):
     stats['rating']=stats.pop('average')
     schema={'@context':'https://schema.org','@type':'LearningResource','name':item.title,'description':item.description,
             'inLanguage':'fa','isAccessibleForFree':True,'learningResourceType':item.get_kind_display()}
-    return render(request,'content.html',{'item':item,'ancestors':ancestors,'reaction':reaction,'runner':runner,'player':player,
+    comments = None
+    if not preview and item.kind in ('games', 'exercises'):
+        visible = item.comments.filter(status='published').select_related('author__profile')
+        comments = Paginator(visible, 15).get_page(request.GET.get('page'))
+    return render(request,'content.html',{'comments':comments, 'comment_form':CommentForm(), 'item':item,'ancestors':ancestors,'reaction':reaction,'runner':runner,'player':player,
         'stats':stats,'related':public_contents().filter(category__grade=item.category.grade).exclude(pk=item.pk)[:3],
         'preview':preview,'schema':schema,'page_title':item.title,'meta_description':item.description[:160],'noindex':preview})
 
@@ -116,9 +119,13 @@ def register(request):
 
 def signin(request):
     if request.method=='POST' and limited(request,'login',10): return HttpResponse('تعداد تلاش‌ها زیاد است؛ یک دقیقه بعد امتحان کنید.',status=429)
-    form=AuthenticationForm(request,data=request.POST or None)
+    form=TeacherLoginForm(request,data=request.POST or None)
     if request.method=='POST' and form.is_valid():
-        login(request,form.get_user())
+        user = form.get_user()
+        if not user.email and form.cleaned_data.get('email') and getattr(getattr(user, 'profile', None), 'role', None) == 'teacher':
+            user.email = form.cleaned_data['email']
+            user.save(update_fields=['email'])
+        login(request,user)
         return redirect('dashboard')
     return render(request,'form.html',{'form':form,'page_title':'دوباره سلام!','submit':'ورود به روشنـا','login':True,'noindex':True})
 
@@ -334,3 +341,59 @@ def sitemap(request):
     paths += [x.get_absolute_url() for x in Category.objects.filter(contents__status='published').distinct()]
     body=''.join('<url><loc>'+escape(settings.SITE_ORIGIN+p)+'</loc></url>' for p in paths)
     return HttpResponse('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+body+'</urlset>',content_type='application/xml')
+
+
+@role_required('teacher')
+def exchange(request, pk=None):
+    posts = TeacherPost.objects.filter(status='published').select_related('author__profile')
+    threads = posts.filter(thread=None)
+    threads = threads.annotate(
+        like_count=Count('likes', distinct=True),
+        liked=Count('likes', filter=Q(likes=request.user), distinct=True))
+    thread = get_object_or_404(threads, pk=pk) if pk is not None else None
+    can_write = getattr(getattr(request.user, 'profile', None), 'role', None) == 'teacher'
+    form = None
+    if request.method == 'POST' and not can_write:
+        raise PermissionDenied
+    if can_write:
+        form_class = CommentForm if thread else ExperienceForm
+        form = form_class(request.POST if request.method == 'POST' else None)
+        if form.is_valid():
+            if limited(request, 'teacher-post', 10):
+                return HttpResponse('یک دقیقه بعد دوباره امتحان کنید.', status=429)
+            TeacherPost.objects.create(author=request.user, thread=thread, **form.cleaned_data)
+            messages.success(request, 'نوشته‌ات منتشر شد.')
+            return redirect('discussion', pk=pk) if thread else redirect('exchange')
+    if thread:
+        entries = posts.filter(thread=thread)
+    else:
+        entries = threads.annotate(
+            total=Count('comments', filter=Q(comments__status='published'), distinct=True)).order_by('-created', '-pk')
+    return render(request, 'exchange.html', {
+        'page_title': thread.title if thread else 'تبادل تجربه معلمان',
+        'noindex': True, 'thread': thread, 'form': form,
+        'page': Paginator(entries, 15).get_page(request.GET.get('page')),
+    })
+
+
+@login_required
+def review_exchange(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    entries = TeacherPost.objects.select_related('author__profile', 'thread').filter(
+        Q(thread=None) | Q(thread__status='published'), status='published')
+    if request.method == 'POST':
+        if request.POST.get('action') != 'disabled':
+            raise PermissionDenied
+        try:
+            pk = int(request.POST.get('post', ''))
+        except ValueError:
+            raise Http404
+        if not 0 < pk < 2**63 or not entries.filter(pk=pk).update(status='disabled'):
+            raise Http404
+        messages.success(request, 'نوشته غیرفعال شد.')
+        return redirect(request.get_full_path())
+    return render(request, 'review_exchange.html', {
+        'page_title': 'مدیریت گفت‌وگوهای معلمان', 'noindex': True,
+        'page': Paginator(entries, 15).get_page(request.GET.get('page')),
+    })

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load learning_tags %}
+{% block content %}
+<section class="container narrow page-top exchange">
+  {% if peer %}
+    <a class="text-link" href="{% url 'inbox' %}">همهٔ پیام‌ها ←</a>
+    <h1>گفت‌وگو با {{ peer.nickname }}</h1>
+    <form method="post" class="post-card composer">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <p>اطلاعات دانش‌آموزان را ننویس. متن پیام در اعلان ایمیلی نمی‌آید.</p>
+      <button class="button primary">ارسال پیام</button>
+    </form>
+    <h2>تازه‌ترین پیام‌ها</h2>
+    {% for entry in page %}
+      <article class="post-card {% if entry.sender_id == user.pk %}sent-message{% endif %}">
+        <div class="post-meta"><strong>{% if entry.sender_id == user.pk %}شما{% else %}{{ peer.nickname }}{% endif %}</strong>
+          <time datetime="{{ entry.created|date:'c' }}">{{ entry.created|date:'Y/m/d · H:i'|fa }}</time>
+        </div>
+        <p>{{ entry.body|linebreaksbr }}</p>
+      </article>
+    {% empty %}<p>هنوز پیامی بین شما رد و بدل نشده است.</p>{% endfor %}
+  {% else %}
+    <a class="text-link" href="{% url 'dashboard' %}">پنل من ←</a>
+    <h1>پیام‌های خصوصی</h1>
+    {% if verified %}
+      <p>برای خواندن پیام‌ها یا شروع گفت‌وگو، یک همکار را انتخاب کن.</p>
+      {% for person in page %}
+        <a class="post-card post-meta" href="{% url 'conversation' person.user_id %}">
+          <strong>{{ person.avatar }} {{ person.nickname }}</strong>
+          {% if person.unread %}<span class="status-chip">{{ person.unread|fa }} پیام خوانده‌نشده</span>{% endif %}
+          <span class="text-link">گفت‌وگو ←</span>
+        </a>
+      {% empty %}<p>هنوز همکار تأییدشده‌ای برای گفت‌وگو وجود ندارد.</p>{% endfor %}
+    {% else %}
+      <p class="post-card">پیام خصوصی فقط بین معلمان بزرگسال فعال است. مدیر باید معلم بودن، بزرگسالی و مالکیت ایمیل هر دو نفر را تأیید کند.</p>
+    {% endif %}
+  {% endif %}
+  {% include 'partials/exchange_pages.html' %}
+</section>
+{% endblock %}
