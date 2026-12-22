@@ -12,7 +12,8 @@
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js" defer></script>
-<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/static/studio.css">
+<script src="/static/studio.js" defer></script><meta name="robots" content="noindex,nofollow">
 <script src="/static/preview.js" defer></script>
 </head>
 <body data-static-preview="true" data-preview-category="">
@@ -24,17 +25,24 @@
     <a href="/library/" >بانک یادگیری</a>
     <a href="/teachers/">باشگاه معلمان</a><a href="/student-league/">لیگ دانش‌آموزی</a>
   </nav>
-  <div class="header-actions"><a class="button small secondary support-link" href="/support/" aria-label="حمایت از سایت" title="حمایت از سایت"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <div class="header-actions"><button class="icon-button" id="music" aria-pressed="false" aria-label="پخش موسیقی" title="موسیقی">♫</button>
+    <button class="icon-button" id="find" aria-expanded="false" aria-controls="quick-search" aria-label="جست‌وجو"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
+    <a class="button small secondary support-link" href="/support/" aria-label="حمایت از سایت" title="حمایت از سایت"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 21 3.8 13C-2 6 6 0 12 6.5 18 0 26 6 20.2 13Z"/>
 
 </svg><span>حمایت از سایت</span></a>
-    <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
     <a class="button small primary" href="/login/">ورود / ثبت‌نام <span>↗</span></a>
   </div>
+<form hidden id="quick-search" method="get" action="/library/"><input type="search" name="q" required maxlength="120" aria-label="جست‌وجو در بانک یادگیری" placeholder="مثلاً تقارن"><button class="button primary">جست‌وجو</button></form>
 </header><div class="container notice">نسخهٔ نمایشی • این آدرس فقط ظاهر سایت و محتوای نمونه را نمایش می‌دهد؛ ورود، ثبت‌نام و ذخیرهٔ اطلاعات فعال نیست.</div>
+<dialog id="tour" aria-labelledby="tour-title">
+<span class="eyebrow"></span><h2 id="tour-title"></h2><p></p>
+<button class="button primary">بعدی</button> <button class="button secondary">بلدم</button>
+</dialog>
 
 
-<main id="main"><div class="container page-top"><div class="breadcrumb"><a href="/library/">بانک یادگیری</a><span> / </span><a href="/grade/2/">دوم</a><span> / </span><a href="/grade/2/math/">ریاضی</a><span> / </span><a href="/grade/2/math/symmetry/">تقارن</a><span> / </span><a href="/grade/2/math/symmetry/lessons/">درس‌نامه</a></div><div class="content-title"><div><span class="eyebrow">درس‌نامه • پایه ۲</span><h1>تقارن را دور و برت پیدا کن</h1><p>درس‌نامهٔ تألیفی آزمایشی؛ با تا کردن کاغذ و نگاه به طبیعت، تقارن را کشف کن.</p></div><span class="free-tag">همیشه رایگان</span></div><div class="byline"><a href="/teacher/1/">🌱 کارگاه نمونهٔ روشنـا</a><span>۲۰۲۶/۱۲/۱۷</span><span>۰ بازدید</span><span>نسخه ۱</span></div></div>
+<main id="main"><div class="container page-top"><div class="breadcrumb"><a href="/library/">بانک یادگیری</a><span> / </span><a href="/grade/2/">دوم</a><span> / </span><a href="/grade/2/math/">ریاضی</a><span> / </span><a href="/grade/2/math/symmetry/">تقارن</a><span> / </span><a href="/grade/2/math/symmetry/lessons/">درس‌نامه</a></div><div class="content-title"><div><span class="eyebrow">درس‌نامه • پایه ۲</span><h1>تقارن را دور و برت پیدا کن</h1><p>درس‌نامهٔ تألیفی آزمایشی؛ با تا کردن کاغذ و نگاه به طبیعت، تقارن را کشف کن.</p></div><span class="free-tag">همیشه رایگان</span></div><div class="byline"><a href="/teacher/1/">🌱 کارگاه نمونهٔ روشنـا</a><span>۲۰۲۶/۱۲/۲۲</span><span>۰ بازدید</span><span>نسخه ۱</span></div></div>
 <section class="container content-workspace" data-content="sample-symmetry-lesson" data-track="">
 <article class="lesson-paper" id="lesson-body"><aside id="lesson-toc" aria-label="فهرست درس‌نامه"></aside><div class="lesson-text"><h2>یک خط شگفت‌انگیز</h2><p>یک برگ کاغذ را از وسط تا کن. اگر دو نیمه دقیقاً روی هم قرار بگیرند، خط تا یک خط تقارن است.</p><h2>حالا تو امتحان کن</h2><p>یک قلب روی کاغذ بکش. از وسط آن خطی بکش و کاغذ را تا کن. آیا دو طرف با هم برابرند؟</p><blockquote>هر شکلی تقارن ندارد. با نگاه دقیق و امتحان کردن می‌توانی شکل‌های متقارن را پیدا کنی.</blockquote><h2>یک کشف در خانه</h2><p>به پنجره، برگ گل و نقش فرش نگاه کن. کدام‌یک خط تقارن دارد؟ یک شکل پیدا کن و با تا کردن یک نقاشی از آن بررسی کن.</p></div><div id="activity-status" class="activity-status" role="status">برای ثبت مطالعه، کمی در این درس‌نامه وقت بگذران.</div></article>
 
@@ -45,7 +53,8 @@
 <section class="container section"><div class="section-heading"><h2>کشف‌های بعدی تو</h2></div><div class="content-grid"><article class="content-card"><a class="card-image card-games" href="/content/sample-symmetry/"><img src="/images/sample-symmetry.webp" width="600" height="400" alt="دو نیمه، یک شگفتی" loading="lazy"><span class="card-kind">بازی آموزشی</span><span class="play-circle" aria-hidden="true">▷</span></a><div class="card-body"><div class="card-meta"><span>پایه ۲</span><span>رایگان</span></div><h3><a href="/content/sample-symmetry/">دو نیمه، یک شگفتی</a></h3><p>بازی تألیفی آزمایشی؛ خانه‌ها را قرینه کن و مفهوم تقارن را تجربه کن.</p><div class="card-footer"><a href="/teacher/1/"><span class="avatar-dot">🌱</span> کارگاه نمونهٔ روشنـا</a><span>♡ ۰</span></div></div></article>
 <article class="content-card"><a class="card-image card-quizzes" href="/content/sample-addition-quiz/"><img src="/images/sample-addition-quiz.webp" width="600" height="400" alt="یک جمع کوچک، یک کشف تازه" loading="lazy"><span class="card-kind">آزمون آنلاین</span><span class="play-circle" aria-hidden="true">▷</span></a><div class="card-body"><div class="card-meta"><span>پایه ۲</span><span>رایگان</span></div><h3><a href="/content/sample-addition-quiz/">یک جمع کوچک، یک کشف تازه</a></h3><p>آزمون تألیفی آزمایشی برای تمرین جمع و تفریق ساده؛ نتیجه‌ات را همان لحظه بب…</p><div class="card-footer"><a href="/teacher/1/"><span class="avatar-dot">🌱</span> کارگاه نمونهٔ روشنـا</a><span>♡ ۰</span></div></div></article>
 </div></section><script id="resource-schema" type="application/json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "\u062a\u0642\u0627\u0631\u0646 \u0631\u0627 \u062f\u0648\u0631 \u0648 \u0628\u0631\u062a \u067e\u06cc\u062f\u0627 \u06a9\u0646", "description": "\u062f\u0631\u0633\u200c\u0646\u0627\u0645\u0647\u0654 \u062a\u0623\u0644\u06cc\u0641\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06cc\u061b \u0628\u0627 \u062a\u0627 \u06a9\u0631\u062f\u0646 \u06a9\u0627\u063a\u0630 \u0648 \u0646\u06af\u0627\u0647 \u0628\u0647 \u0637\u0628\u06cc\u0639\u062a\u060c \u062a\u0642\u0627\u0631\u0646 \u0631\u0627 \u06a9\u0634\u0641 \u06a9\u0646.", "inLanguage": "fa", "isAccessibleForFree": true, "learningResourceType": "\u062f\u0631\u0633\u200c\u0646\u0627\u0645\u0647"}</script></main>
-<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="/static/mark.svg" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="/privacy/">حریم خصوصی و قوانین</a><a href="/support/">حمایت از آموزش رایگان</a><a href="/teachers/">همراهی معلمان</a></div></div><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
+<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="/static/mark.svg" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="/guide/">راهنمای تصویری سایت</a><a href="/board/">تخته مجازی</a><a href="#contact">ارتباط با ما</a><a href="/privacy/">حریم خصوصی و قوانین</a><a href="/support/">حمایت از آموزش رایگان</a><a href="/teachers/">همراهی معلمان</a></div></div><section id="contact"><h3>ارتباط با ما</h3>
+<p>نشانی تلگرام، بله و شمارهٔ تلفن هنوز اعلام نشده‌اند.</p></section><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
 <nav class="mobile-nav glass" aria-label="ناوبری موبایل"><a href="/"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z"/>
 

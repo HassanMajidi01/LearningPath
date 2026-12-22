@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block content %}
+<section class="container page-top" id="board">
+<h1>تخته مجازی</h1>
+<div class="tools">
+<label>ابزار<select id="tool"><option value="pen">مداد</option><option value="marker">ماژیک شفاف</option><option value="erase">پاک‌کن</option><option value="line">خط</option><option value="arrow">پیکان</option><option value="rect">مستطیل</option><option value="ellipse">دایره و بیضی</option><option value="triangle">مثلث</option><option value="text">متن</option></select></label>
+<label>رنگ<input type="color" id="ink" value="#176b61"></label>
+<label>ضخامت<input type="range" id="size" min="1" max="35" value="5"></label>
+<label>زمینه<select id="sheet"><option value="blank">سفید</option><option value="grid">شطرنجی</option><option value="lines">خط‌دار</option><option value="axes">محور مختصات</option></select></label>
+<label hidden id="caption">متن را بنویس و روی تخته بزن<input maxlength="150" id="words"></label>
+<button class="button secondary" id="undo">واگرد</button><button class="button secondary" id="redo">بازانجام</button>
+<button class="button secondary" id="clear">پاک کردن</button><button class="button secondary" id="expand">تمام‌صفحه</button>
+<button class="button primary" id="save">ذخیره تصویر</button>
+</div>
+<canvas width="1600" height="900" aria-label="سطح نقاشی با قلم، لمس یا ماوس"></canvas>
+<p>قبل از خروج تصویر تخته را ذخیره کن. با بستن صفحه نوشته‌ها پاک می‌شوند.</p>
+</section><script src="/static/board.js" defer></script>{% endblock %}

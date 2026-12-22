@@ -7,33 +7,53 @@ from .models import Category, Content, Profile, TYPES
 from .services import clean_lesson, embed_url
 
 class TeacherLoginForm(AuthenticationForm):
-    email = forms.EmailField(label='ایمیل معلم (فقط اگر قبلاً ثبت نکرده‌اید)', required=False, max_length=254)
+    username = forms.CharField(label='ایمیل دانش‌آموز یا نام کاربری', max_length=254)
+    email = forms.EmailField(label='ایمیل برای حساب قدیمی یا ورود دانش‌آموز با نام کاربری', required=False, max_length=254)
 
     def clean(self):
+        identifier = self.cleaned_data.get('username', '')
+        email = self.cleaned_data.get('email', '')
+        if '@' in identifier:
+            students = User.objects.filter(email__iexact=identifier, profile__role='student', is_active=True)
+            if students.count() == 1:
+                self.cleaned_data['username'] = students.get().username
+                email = identifier
         data = super().clean()
         user = self.get_user()
-        if user and getattr(getattr(user, 'profile', None), 'role', None) == 'teacher':
-            if not user.email and not data.get('email'):
-                self.add_error('email', 'برای اولین ورود معلم، ایمیل خود را وارد کنید.')
+        role = getattr(getattr(user, 'profile', None), 'role', None)
+        if role in ('teacher','student') and not user.email:
+            if not email:
+                self.add_error('email', 'برای اولین ورود ایمیل خود را وارد کنید.')
+            elif User.objects.filter(email__iexact=email).exists():
+                self.add_error('email', 'ایمیل دیگری وارد کنید.')
+        elif role == 'student' and (not email or user.email.casefold() != email.casefold()):
+            self.add_error('email', 'ایمیل حساب دانش‌آموز را وارد کنید.')
         return data
 
 
 class RegisterForm(UserCreationForm):
-    email = forms.EmailField(label='ایمیل (فقط برای معلمان الزامی است)', required=False, max_length=254)
+    first_name = forms.CharField(label='نام', max_length=150)
+    last_name = forms.CharField(label='نام خانوادگی', max_length=150)
+    email = forms.EmailField(label='ایمیل', max_length=254)
 
     def clean_email(self):
-        if self.cleaned_data.get('role') != 'teacher':
-            return ''
-        if not self.cleaned_data.get('email'):
-            raise ValidationError('ایمیل معلم را وارد کنید.')
-        return self.cleaned_data['email']
+        email = self.cleaned_data['email'].lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise ValidationError('این ایمیل قبلاً ثبت شده است.')
+        return email
+
+    def clean_grade(self):
+        if self.cleaned_data.get('role') == 'teacher':
+            return Profile._meta.get_field('grade').get_default()
+        if not self.cleaned_data.get('grade'):
+            raise ValidationError('پایه را انتخاب کنید.')
+        return self.cleaned_data['grade']
 
     role = forms.ChoiceField(label='نقش شما', choices=[('student','دانش‌آموز'),('teacher','معلم')])
-    nickname = forms.CharField(label='نام نمایشی / نام مستعار', max_length=40)
-    grade = forms.TypedChoiceField(label='پایه تحصیلی', choices=[(i, str(i)) for i in range(1,13)], coerce=int)
+    grade = forms.TypedChoiceField(label='پایه تحصیلی', required=False, choices=[(i, str(i)) for i in range(1,13)], coerce=int)
     class Meta:
         model = User
-        fields = ['username','nickname','role','email','grade','password1','password2']
+        fields = ['username','first_name','last_name','role','email','grade','password1','password2']
 
 class ProfileForm(forms.ModelForm):
     grade = forms.TypedChoiceField(label='پایه تحصیلی', choices=[(i,str(i)) for i in range(1,13)],coerce=int)
@@ -41,7 +61,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ['nickname','grade','avatar','league_opt_in','bio']
-        labels = {'nickname':'نام نمایشی','league_opt_in':'می‌خواهم با نام مستعار در لیگ عمومی شرکت کنم','bio':'معرفی کوتاه (برای معلمان عمومی است)'}
+        labels = {'nickname':'نام نمایشی','league_opt_in':'نام مستعار، آواتار، پایه و آمار زنجیره‌ام در جدول عمومی لیگ نمایش داده شود','bio':'معرفی کوتاه (برای معلمان عمومی است)'}
 
 class PublishForm(forms.Form):
     title = forms.CharField(label='عنوان محتوا',max_length=160)
@@ -51,7 +71,7 @@ class PublishForm(forms.Form):
     thumbnail = forms.FileField(label='تصویر شاخص • حداکثر ۱ مگابایت',required=False,widget=forms.FileInput(attrs={'accept':'image/png,image/jpeg,image/webp,image/gif'}))
     package = forms.FileField(label='فایل HTML یا ZIP • حداکثر ۲۰ مگابایت',required=False,widget=forms.FileInput(attrs={'accept':'.html,.htm,.zip'}))
     entrypoint = forms.CharField(label='فایل شروع (فقط بسته‌های چندورودی)',required=False,max_length=240)
-    video_url = forms.URLField(label='لینک آپارات یا Google Drive',required=False)
+    video_url = forms.URLField(label='لینک آموزشی (HTTPS) • ویدئو فقط آپارات یا Google Drive',max_length=200,required=False)
     body = forms.CharField(label='متن درس‌نامه',required=False,widget=forms.Textarea(attrs={'rows':14,'class':'lesson-source'}))
     quiz_json = forms.CharField(label='پرسش‌های آزمون',required=False,widget=forms.Textarea(attrs={'rows':6}))
     def __init__(self,*args, existing=None,**kwargs):
@@ -64,6 +84,18 @@ class PublishForm(forms.Form):
             self.add_error('topic','این نوع محتوا برای مبحث انتخابی تعریف نشده است.')
         if not self.existing and not data.get('thumbnail'):
             self.add_error('thumbnail','تصویر شاخص الزامی است.')
+        link = data.get('video_url')
+        if link and kind != 'videos':
+            from urllib.parse import urlsplit
+            parts = urlsplit(link)
+            if parts.scheme != 'https' or parts.username is not None or '\\' in link:
+                self.add_error('video_url','لینک مستقیم HTTPS وارد کنید.')
+            if data.get('package'):
+                self.add_error('package','فقط یکی از فایل یا لینک را انتخاب کنید.')
+            data['body'] = ''
+            return data
+        if kind == 'videos' and data.get('package'):
+            self.add_error('package','آپلود ویدئو مجاز نیست.')
         if kind in {'games','exercises','simulations','animations'} or (kind=='quizzes' and data.get('package')):
             if not data.get('package') and not (self.existing and self.existing.package_id):
                 self.add_error('package','فایل آموزشی را انتخاب کنید.')

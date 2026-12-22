@@ -12,7 +12,8 @@
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
   <script src="/static/app.js" defer></script>
-<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="/static/studio.css">
+<script src="/static/studio.js" defer></script><meta name="robots" content="noindex,nofollow">
 <script src="/static/preview.js" defer></script>
 </head>
 <body data-static-preview="true" data-preview-category="">
@@ -24,18 +25,31 @@
     <a href="/library/" >بانک یادگیری</a>
     <a href="/teachers/">باشگاه معلمان</a><a href="/student-league/">لیگ دانش‌آموزی</a>
   </nav>
-  <div class="header-actions"><a class="button small secondary support-link" href="/support/" aria-label="حمایت از سایت" title="حمایت از سایت"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <div class="header-actions"><button class="icon-button" id="music" aria-pressed="false" aria-label="پخش موسیقی" title="موسیقی">♫</button>
+    <button class="icon-button" id="find" aria-expanded="false" aria-controls="quick-search" aria-label="جست‌وجو"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
+    <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
+    <a class="button small secondary support-link" href="/support/" aria-label="حمایت از سایت" title="حمایت از سایت"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M12 21 3.8 13C-2 6 6 0 12 6.5 18 0 26 6 20.2 13Z"/>
 
 </svg><span>حمایت از سایت</span></a>
-    <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
     <a class="button small primary" href="/login/">ورود / ثبت‌نام <span>↗</span></a>
   </div>
+<form hidden id="quick-search" method="get" action="/library/"><input type="search" name="q" required maxlength="120" aria-label="جست‌وجو در بانک یادگیری" placeholder="مثلاً تقارن"><button class="button primary">جست‌وجو</button></form>
 </header><div class="container notice">نسخهٔ نمایشی • این آدرس فقط ظاهر سایت و محتوای نمونه را نمایش می‌دهد؛ ورود، ثبت‌نام و ذخیرهٔ اطلاعات فعال نیست.</div>
+<dialog id="tour" aria-labelledby="tour-title">
+<span class="eyebrow"></span><h2 id="tour-title"></h2><p></p>
+<button class="button primary">بعدی</button> <button class="button secondary">بلدم</button>
+</dialog>
 
 
-<main id="main"><section class="container page-top league-intro"><span class="eyebrow">قدم‌های کوچک تو دیده می‌شوند</span><h1>اینجا استمرار می‌درخشد.</h1><p>هر روز یک فعالیت معتبر؛ همین برای ادامهٔ زنجیره کافی است.<br>رتبهٔ مشترک برای زنجیره‌های برابر، و حضور در لیگ کاملاً اختیاری است.</p><a class="button secondary" href="/profile/">تنظیم حضور در لیگ</a></section><section class="container narrow section"><form class="filter-bar glass"><label>پایه تحصیلی<select name="grade"><option value="">همهٔ پایه‌ها</option><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></label><button class="button primary small">نمایش لیگ</button></form><div class="league-table glass"><div class="empty"><span>🌱</span><h2>مسیر تازه شروع شده.</h2><p>هنوز شرکت‌کنندهٔ داوطلبی با زنجیرهٔ فعال در این لیگ وجود ندارد.</p></div></div></section></main>
-<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="/static/mark.svg" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="/privacy/">حریم خصوصی و قوانین</a><a href="/support/">حمایت از آموزش رایگان</a><a href="/teachers/">همراهی معلمان</a></div></div><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
+<main id="main"><section class="container page-top league-intro"><span class="eyebrow">قدم‌های کوچک تو دیده می‌شوند</span><h1>اینجا استمرار می‌درخشد.</h1><p>با اولین فعالیت آموزشی معتبر در حساب دانش‌آموزی، خودکار وارد لیگ می‌شوی.<br>هر روز یک فعالیت برای ادامهٔ زنجیره کافی است. زنجیره‌های برابر رتبهٔ مشترک دارند.</p>
+<a class="button secondary" href="/login/">ورود برای دیدن رتبه‌ام</a></section><section class="container narrow section"><form class="filter-bar glass"><label>پایه تحصیلی<select name="grade"><option value="">همهٔ پایه‌ها</option><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option><option value="10">دهم</option><option value="11">یازدهم</option><option value="12">دوازدهم</option></select></label><button class="button primary small">نمایش لیگ</button></form>
+
+<h2>جدول عمومی لیگ</h2>
+<p>رتبه‌ها بین همهٔ دانش‌آموزان دارای زنجیرهٔ فعال محاسبه می‌شوند. فقط کسانی که نمایش عمومی را در پروفایل انتخاب کرده‌اند در جدول دیده می‌شوند.</p>
+<div class="league-table glass"><div class="empty"><span>🌱</span><h2>جدول عمومی فعلاً خالی است.</h2><p>حتی اگر نامت در جدول نباشد، با زنجیرهٔ فعال رتبه می‌گیری.</p></div></div></section></main>
+<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="/static/mark.svg" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="/guide/">راهنمای تصویری سایت</a><a href="/board/">تخته مجازی</a><a href="#contact">ارتباط با ما</a><a href="/privacy/">حریم خصوصی و قوانین</a><a href="/support/">حمایت از آموزش رایگان</a><a href="/teachers/">همراهی معلمان</a></div></div><section id="contact"><h3>ارتباط با ما</h3>
+<p>نشانی تلگرام، بله و شمارهٔ تلفن هنوز اعلام نشده‌اند.</p></section><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
 <nav class="mobile-nav glass" aria-label="ناوبری موبایل"><a href="/"><svg class="line-icon" width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
 <path d="M3 10 12 3l9 7v9q0 2-2 2h-5v-7h-4v7H5q-2 0-2-2Z"/>
 

@@ -12,7 +12,8 @@
   <link rel="icon" href="{% static 'mark.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'app.css' %}">
   <script src="{% static 'app.js' %}" defer></script>
-</head>
+<link rel="stylesheet" href="{% static 'studio.css' %}">
+<script src="{% static 'studio.js' %}" defer></script></head>
 <body>
 <a class="skip" href="#main">رفتن به محتوای اصلی</a>
 <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -22,15 +23,23 @@
     <a href="{% url 'catalog' %}" {% if '/library/' in request.path or '/grade/' in request.path %}aria-current="page"{% endif %}>بانک یادگیری</a>
     <a href="{% url 'teachers' %}">باشگاه معلمان</a><a href="{% url 'league' %}">لیگ دانش‌آموزی</a>
   </nav>
-  <div class="header-actions"><a class="button small secondary support-link" href="{% url 'support' %}" aria-label="حمایت از سایت" title="حمایت از سایت">{% include 'partials/icon.html' with name='heart' %}<span>حمایت از سایت</span></a>
+  <div class="header-actions"><button class="icon-button" id="music" aria-pressed="false" aria-label="پخش موسیقی" title="موسیقی">♫</button>
+    <button class="icon-button" id="find" aria-expanded="false" aria-controls="quick-search" aria-label="جست‌وجو"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
     <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
+    <a class="button small secondary support-link" href="{% url 'support' %}" aria-label="حمایت از سایت" title="حمایت از سایت">{% include 'partials/icon.html' with name='heart' %}<span>حمایت از سایت</span></a>
     {% if user.is_authenticated %}<a class="button small primary" href="{% url 'dashboard' %}">پنل من <span>↗</span></a>{% else %}<a class="button small primary" href="{% url 'login' %}">ورود / ثبت‌نام <span>↗</span></a>{% endif %}
   </div>
+<form hidden id="quick-search" method="get" action="/library/"><input type="search" name="q" required maxlength="120" aria-label="جست‌وجو در بانک یادگیری" placeholder="مثلاً تقارن"><button class="button primary">جست‌وجو</button></form>
 </header>
+<dialog id="tour" aria-labelledby="tour-title">
+<span class="eyebrow"></span><h2 id="tour-title"></h2><p></p>
+<button class="button primary">بعدی</button> <button class="button secondary">بلدم</button>
+</dialog>
 {% if category and not category.curriculum.verified %}<div class="container notice">این مسیر فعلاً نمونهٔ آزمایشی است؛ فهرست کامل کتاب‌ها و مباحث پس از تطبیق رسمی تکمیل می‌شود.</div>{% endif %}
 {% if messages %}<div class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
 <main id="main">{% block content %}{% endblock %}</main>
-<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="{% static 'mark.svg' %}" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="{% url 'privacy' %}">حریم خصوصی و قوانین</a><a href="{% url 'support' %}">حمایت از آموزش رایگان</a><a href="{% url 'teachers' %}">همراهی معلمان</a></div></div><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
+<footer class="site-footer"><div class="footer-top"><a class="brand" href="/"><img src="{% static 'mark.svg' %}" width="36" height="36" alt=""><span>روشنا<small>یک قدم کوچک، یک دنیای تازه</small></span></a><p>برای کنجکاوی هیچ مرزی نیست.<br>آموزش اینجا همیشه رایگان می‌ماند.</p><div><a href="/guide/">راهنمای تصویری سایت</a><a href="/board/">تخته مجازی</a><a href="#contact">ارتباط با ما</a><a href="{% url 'privacy' %}">حریم خصوصی و قوانین</a><a href="{% url 'support' %}">حمایت از آموزش رایگان</a><a href="{% url 'teachers' %}">همراهی معلمان</a></div></div><section id="contact"><h3>ارتباط با ما</h3>
+{% for name,url in contacts %}<a class="button secondary" href="{{ url }}" rel="noreferrer">{{ name }} {% if name == 'تلفن' %}<bdi>{{ url|slice:'4:' }}</bdi>{% endif %}</a>{% empty %}<p>نشانی تلگرام، بله و شمارهٔ تلفن هنوز اعلام نشده‌اند.</p>{% endfor %}</section><div class="footer-bottom"><span>ساخته‌شده برای یادگرفتن، با هم.</span><span>نسخهٔ آغازین • محتوای آزمایشی با برچسب مشخص</span></div></footer>
 <nav class="mobile-nav glass" aria-label="ناوبری موبایل"><a href="/">{% include "partials/icon.html" with name="home" %}<span>خانه</span></a><a href="{% url 'catalog' %}">{% include "partials/icon.html" with name="book" %}<span>یادگیری</span></a><a href="{% url 'league' %}">{% include "partials/icon.html" with name="league" %}<span>لیگ</span></a><a href="{% url 'dashboard' %}">{% include "partials/icon.html" with name="user" %}<span>پنل من</span></a></nav>
 <div id="toast" class="toast" role="status" hidden></div>
 </body></html>

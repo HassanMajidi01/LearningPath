@@ -12,7 +12,7 @@ class SecurityHeaders:
                 " https://www.aparat.com https://drive.google.com")
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
-        if request.path.startswith(('/dashboard/', '/publish/', '/activity/', '/profile/', '/login/', '/register/', '/moderate/', '/admin/')):
+        if request.path.startswith(('/dashboard/', '/publish/', '/activity/', '/profile/', '/login/', '/password-reset/', '/reset/', '/register/', '/moderate/', '/admin/')):
             response['X-Robots-Tag'] = 'noindex, nofollow'
             response['Cache-Control'] = 'no-store'
         return response

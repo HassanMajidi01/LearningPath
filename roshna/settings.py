@@ -73,3 +73,11 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'ro
 EMAIL_FILE_PATH = BASE_DIR / 'storage' / 'notifications'
 EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
                  else 'django.core.mail.backends.filebased.EmailBackend')
+
+PUBLIC_CONTACTS = [
+    (label, prefix + value) for label, prefix, key in [
+        ('تلگرام', 'https://t.me/', 'PUBLIC_TELEGRAM'),
+        ('بله', 'https://ble.ir/', 'PUBLIC_BALE'),
+        ('تلفن', 'tel:', 'PUBLIC_PHONE'),
+    ] if (value := os.environ.get(key, '').strip().lstrip('@'))
+]

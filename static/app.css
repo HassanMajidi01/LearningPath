@@ -160,3 +160,27 @@ html[data-theme=dark] .highlight {background-image:linear-gradient(105deg,#7ebef
   .site-header .brand small,.header-actions .primary span {display:none}
   .header-actions {gap:5px}
 }
+
+/* Graph paper behind the content, visible mainly at the page edges. */
+.ambient-two::before {
+  content:"";position:absolute;inset:0 0 -28px;
+  background:radial-gradient(circle,var(--brand) 1px,transparent 1.5px) center top / 28px 28px;
+  opacity:.27;mask-image:linear-gradient(90deg,black,transparent 36% 64%,black);
+}
+.symmetry-orbit {
+  position:absolute;width:100%;overflow:visible;color:var(--brand);pointer-events:none;
+}
+.hero-art > * {pointer-events:none}
+@media(prefers-reduced-motion:no-preference) {
+  .ambient-two::before {transform:translateY(var(--drift,0px))}
+  .symmetry-orbit {--depth:-.85}
+  .lens {--depth:-.25}
+  .axis,.specimen {--depth:.55}
+  .drop-a {--depth:1.2}
+  .drop-b {--depth:1.5}
+  .drop-c {--depth:.65}
+  .hero-art :is(.symmetry-orbit,.lens,.axis,.specimen,.drop) {
+    translate:calc(var(--depth-x,0px) * var(--depth)) calc(var(--depth-y,0px) * var(--depth));
+    transition:translate .22s ease-out;
+  }
+}

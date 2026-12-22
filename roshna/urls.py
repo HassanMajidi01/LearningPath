@@ -4,7 +4,34 @@ from django.conf import settings
 from django.conf.urls.static import static
 from learning import views, community
 
+from django.contrib.auth import views as auth
+from django.views.generic import TemplateView
+
+
+class ResetRequest(auth.PasswordResetView):
+    template_name = 'reset.html'
+    email_template_name = 'reset_email.txt'
+    subject_template_name = 'reset_subject.txt'
+    extra_email_context = {'origin': settings.SITE_ORIGIN.rstrip('/')}
+    extra_context = {'page_title':'بازیابی رمز', 'noindex':True}
+
+    def post(self, request, *args, **kwargs):
+        if views.limited(request, 'password-reset', 5):
+            return views.HttpResponse(status=429)
+        return super().post(request, *args, **kwargs)
+
+
+def reset_page(view, title):
+    return view.as_view(template_name='reset.html', extra_context={'page_title':title,'noindex':True})
+
+
 urlpatterns = [
+    path('guide/', TemplateView.as_view(template_name='guide.html', extra_context={'page_title':'راهنمای روشنا'}), name='guide'),
+    path('board/', TemplateView.as_view(template_name='board.html', extra_context={'page_title':'تخته مجازی'}), name='board'),
+    path('password-reset/', ResetRequest.as_view(), name='password_reset'),
+    path('password-reset/sent/', reset_page(auth.PasswordResetDoneView, 'اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود.'), name='password_reset_done'),
+    path('reset/<uidb64>/<token>/', reset_page(auth.PasswordResetConfirmView, 'انتخاب رمز تازه'), name='password_reset_confirm'),
+    path('reset/done/', reset_page(auth.PasswordResetCompleteView, 'رمز تازه ذخیره شد'), name='password_reset_complete'),
     path('content/<slug:slug>/comments/', community.comment, name='resource-comment'),
     path('dashboard/exchange/<int:pk>/like/', community.like, name='like-experience'),
     path('dashboard/messages/', community.inbox, name='inbox'),

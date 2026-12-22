@@ -49,7 +49,7 @@ def main():
             shutil.copytree(ROOT / 'static', stage / 'static')
             shutil.copytree(work / 'images', stage / 'images')
             client = Client(HTTP_HOST='preview.test')
-            pages = ['/', '/library/', '/grades/', '/teachers/', '/student-league/', '/support/', '/privacy/']
+            pages = ['/', '/library/', '/grades/', '/teachers/', '/student-league/', '/guide/', '/board/', '/support/', '/privacy/']
             pages += [node.get_absolute_url() for node in Category.objects.all()]
             pages += [item.get_absolute_url() for item in Content.objects.all()]
             pages += ['/teacher/' + str(p.user_id) + '/' for p in Profile.objects.filter(role='teacher')]

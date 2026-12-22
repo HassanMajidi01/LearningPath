@@ -27,13 +27,13 @@ class CommunityTests(TestCase):
         self.addCleanup(cache.clear)
 
     def test_email_registration(self):
-        data = dict(username='newone', nickname='name', grade=2, role='teacher',
+        data = dict(username='newone', first_name='Sara', last_name='Azad', role='teacher',
                     password1='Flower-36899!!', password2='Flower-36899!!')
         self.assertIn('email', RegisterForm(data).errors)
         response = self.client.post('/register/', dict(data, email='new@example.org'))
         self.assertEqual(response.status_code, 302)
         self.assertEqual(User.objects.get(username='newone').email, 'new@example.org')
-        self.assertTrue(RegisterForm(dict(data, username='pupil', role='student')).is_valid())
+        self.assertIn('email', RegisterForm(dict(data, username='pupil', role='student', grade=2)).errors)
 
     def test_old_teacher_login(self):
         self.first.email = ''

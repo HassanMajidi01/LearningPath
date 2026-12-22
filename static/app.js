@@ -80,23 +80,59 @@ if(publishForm){
   publishForm.addEventListener('submit',()=>{if(questions.length)$('#id_quiz_json').value=JSON.stringify(questions);});
 }
 
-// The lens is decorative. Navigation and all page content work without motion.
-const lens = $('.lens');
+// Move only decorative layers. Keep hit areas and the symmetry axis stable.
 const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
-if (lens) {
-  const resetLight = () => {
-    lens.style.removeProperty('--light-x');
-    lens.style.removeProperty('--light-y');
-  };
-  lens.addEventListener('pointermove', event => {
-    if (!allowMotion.matches || event.pointerType !== 'mouse') return;
-    const bounds = lens.getBoundingClientRect();
-    lens.style.setProperty('--light-x', (event.clientX - bounds.left) / bounds.width * 100 + '%');
-    lens.style.setProperty('--light-y', (event.clientY - bounds.top) / bounds.height * 100 + '%');
-  });
-  lens.addEventListener('pointerleave', resetLight);
-  allowMotion.addEventListener('change', resetLight);
+const scene = $('.hero-art');
+const backdrop = $('.ambient-two');
+let motionFrame = 0;
+let pointer = null;
+
+function paintDepth() {
+  motionFrame = 0;
+  const bounds = scene?.getBoundingClientRect();
+  // Wrap by one row of the repeating dot pattern, even on long pages.
+  backdrop?.style.setProperty('--drift', -(scrollY * .18 % 28) + 'px');
+  if (!bounds || bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+
+  const clamp = value => Math.max(-1, Math.min(1, value));
+  const x = pointer ? clamp(2 * (pointer.x - bounds.left) / bounds.width - 1) : 0;
+  const y = pointer ? clamp(2 * (pointer.y - bounds.top) / bounds.height - 1) : 0;
+  const scroll = clamp((innerHeight - bounds.top - bounds.bottom) / innerHeight);
+  scene.style.setProperty('--depth-x', x * bounds.width * .035 + 'px');
+  scene.style.setProperty('--depth-y', (y * .025 - scroll * .07) * bounds.width + 'px');
+  scene.style.setProperty('--light-x', 30 + x * 25 + '%');
+  scene.style.setProperty('--light-y', 14 + y * 12 + '%');
 }
+
+function queueDepth() {
+  if (allowMotion.matches && !motionFrame) motionFrame = requestAnimationFrame(paintDepth);
+}
+
+scene?.addEventListener('pointermove', event => {
+  if (!allowMotion.matches || event.pointerType !== 'mouse') return;
+  pointer = {x:event.clientX, y:event.clientY};
+  queueDepth();
+});
+scene?.addEventListener('pointerleave', () => {
+  pointer = null;
+  queueDepth();
+});
+
+function syncMotion() {
+  if (allowMotion.matches) {
+    addEventListener('scroll', queueDepth, {passive:true});
+    addEventListener('resize', queueDepth);
+    queueDepth();
+  } else {
+    removeEventListener('scroll', queueDepth);
+    removeEventListener('resize', queueDepth);
+    cancelAnimationFrame(motionFrame);
+    motionFrame = 0;
+    pointer = null;
+  }
+}
+allowMotion.addEventListener('change', syncMotion);
+syncMotion();
 
 if (allowMotion.matches && 'IntersectionObserver' in window && Element.prototype.animate) {
   const reveal = new IntersectionObserver(entries => {

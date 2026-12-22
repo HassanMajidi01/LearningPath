@@ -48,6 +48,62 @@ class PlatformTests(TestCase):
         self.addCleanup(self.override.disable);self.addCleanup(self.temp.cleanup)
         from django.core.cache import cache
         cache.clear()
+    def test_student_email_and_reset(self):
+        from django.core import mail
+        data = dict(username='reader', first_name='Sara', last_name='Azad', role='student',
+                    email='reader@example.org', grade=4, password1='StrongPass-746!', password2='StrongPass-746!')
+        self.assertEqual(self.client.post('/register/', data).status_code, 302)
+        user = User.objects.get(username='reader')
+        self.assertEqual(user.get_full_name(), 'Sara Azad')
+        self.assertNotIn('Sara', user.profile.nickname)
+        self.client.logout()
+        self.assertEqual(self.client.post('/login/', {'username':'reader','password':data['password1']}).status_code,200)
+        self.assertEqual(self.client.post('/login/', {'username':data['email'],'password':data['password1']}).status_code,302)
+        self.client.logout()
+        self.assertEqual(self.client.post('/password-reset/', {'email':data['email']}).status_code,302)
+        self.assertEqual(len(mail.outbox),1)
+        link = mail.outbox[0].body.splitlines()[1]
+        self.assertNotIn(data['password1'], mail.outbox[0].body)
+        reset = self.client.get(link)
+        password = 'OtherStrong-980!'
+        self.assertEqual(self.client.post(reset.url, {'new_password1':password,'new_password2':password}).status_code,302)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(password))
+        self.assertFalse(self.client.get(link).context['validlink'])
+
+    def test_link_moderation_notification(self):
+        from django.core import mail
+        self.admin.email = 'review@example.org'
+        self.admin.save()
+        self.client.force_login(self.teacher)
+        data = dict(title='Link',description='Sample',topic=self.item.category.parent_id,kind='games',action='submit')
+        for link in ['http://example.org','javascript:alert(1)','https://someone@example.org/']:
+            self.assertEqual(self.client.post('/publish/',dict(data,thumbnail=picture(),video_url=link)).status_code,200)
+        url = 'https://example.org/game'
+        response = self.client.post('/publish/',dict(data,thumbnail=picture(),video_url=url))
+        self.assertEqual(response.status_code,302)
+        self.assertEqual(mail.outbox[0].to,[self.admin.email])
+        self.assertContains(self.client.get(response.url),url)
+        self.assertEqual(Client().get(response.url).status_code,404)
+        resource = Content.objects.get(title='Link')
+        resource.status = 'published'
+        resource.save()
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.post('/activity/start/'+resource.slug+'/').status_code,400)
+
+    def test_coverage_is_personal_and_distinct(self):
+        from .models import ActivitySession
+        self.client.force_login(self.student)
+        now = timezone.now()
+        for user in [self.teacher,self.student,self.student]:
+            ActivitySession.objects.create(user=user,content=self.item,started_at=now,last_heartbeat=now,valid_at=now)
+        context = self.client.get('/dashboard/').context
+        self.assertEqual(len(context['coverage']),12)
+        self.assertEqual(context['coverage'][1]['percent'],100)
+        self.assertEqual(context['counts'][0][1],1)
+        self.client.force_login(self.other)
+        self.assertNotIn('coverage',self.client.get('/dashboard/').context)
+
     def test_public_routes_render_and_private_noindex(self):
         for url in ['/','/library/','/grades/','/grade/2/','/grade/2/math/','/grade/2/math/symmetry/','/grade/2/math/symmetry/games/','/content/symmetry/','/teachers/','/student-league/','/support/','/privacy/','/robots.txt','/sitemap.xml','/login/','/register/']:
             with self.subTest(url=url):self.assertEqual(self.client.get(url).status_code,200)
@@ -162,6 +218,34 @@ class PlatformTests(TestCase):
         self.client.force_login(self.student)
         self.client.post('/content/symmetry/quiz/',{'q0':'1','score':'0'})
         self.assertEqual(QuizAttempt.objects.get().score,100);self.assertEqual(ActivityDay.objects.count(),1)
+        self.assertEqual(self.client.get('/student-league/').context['personal']['rank'], 1)
+
+    def test_automatic_league_rank_and_public_visibility(self):
+        self.client.force_login(self.student)
+        url = '/student-league/'
+        self.assertIsNone(self.client.get(url).context['personal'])
+        today = timezone.localdate()
+        other = User.objects.create_user('public-student')
+        Profile.objects.create(user=other, role='student', grade=12, nickname='ماه', league_opt_in=True)
+        for user in (self.student, other, self.teacher):
+            ActivityDay.objects.create(user=user, day=today)
+        for user in (self.student, self.teacher):
+            ActivityDay.objects.create(user=user, day=today-timedelta(days=1))
+        response = self.client.get(url)
+        self.assertEqual(response.context['personal'], {'rank':1, 'current':2, 'longest':2})
+        self.assertContains(response, 'رتبهٔ تو')
+        self.assertEqual([row['rank'] for row in response.context['rows']], [2])
+        filtered = self.client.get(url, {'grade':12})
+        self.assertIsNone(filtered.context['personal'])
+        self.assertEqual(filtered.context['rows'][0]['rank'], 1)
+        guest = Client().get(url)
+        self.assertIsNone(guest.context['personal'])
+        self.assertNotContains(guest, self.student.profile.nickname)
+        self.assertNotContains(guest, 'رتبهٔ تو')
+        self.student.is_active = False
+        self.student.save()
+        self.assertEqual(Client().get(url).context['rows'][0]['rank'], 1)
+
     def test_league_opt_in_ties_and_no_real_username(self):
         other=User.objects.create_user('real-secret-name');p=Profile.objects.create(user=other,role='student',nickname='آفتاب',league_opt_in=True)
         self.student.profile.league_opt_in=True;self.student.profile.save()

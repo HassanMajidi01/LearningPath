@@ -112,7 +112,7 @@ def register(request):
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
             user=form.save()
-            Profile.objects.create(user=user,role=form.cleaned_data['role'],nickname=form.cleaned_data['nickname'],grade=form.cleaned_data['grade'])
+            Profile.objects.create(user=user,role=form.cleaned_data['role'],nickname=('یادگیرنده ' if form.cleaned_data['role']=='student' else 'آموزگار ') + uuid.uuid4().hex[:6],grade=form.cleaned_data['grade'])
         login(request,user)
         return redirect('dashboard')
     return render(request,'form.html',{'form':form,'page_title':'عضو روشنـا شو','submit':'ساخت حساب رایگان','register':True,'noindex':True})
@@ -122,7 +122,7 @@ def signin(request):
     form=TeacherLoginForm(request,data=request.POST or None)
     if request.method=='POST' and form.is_valid():
         user = form.get_user()
-        if not user.email and form.cleaned_data.get('email') and getattr(getattr(user, 'profile', None), 'role', None) == 'teacher':
+        if not user.email and form.cleaned_data.get('email') and getattr(getattr(user, 'profile', None), 'role', None) in ('teacher','student'):
             user.email = form.cleaned_data['email']
             user.save(update_fields=['email'])
         login(request,user)
@@ -146,12 +146,22 @@ def dashboard(request):
     days=list(ActivityDay.objects.filter(user=request.user).values_list('day',flat=True))
     today=timezone.localdate()
     calendar=[{'day':today-timedelta(days=i),'active':today-timedelta(days=i) in days} for i in reversed(range(35))]
+    valid = ActivitySession.objects.filter(user=request.user, valid_at__isnull=False).values('content_id')
+    published = Content.objects.filter(status='published')
+    totals = published.values('category__grade').annotate(total=Count('pk'), seen=Count('pk',filter=Q(pk__in=valid)))
+    by_grade = {row['category__grade']:row for row in totals}
+    coverage = []
+    for grade in range(1,13):
+        row = by_grade.get(grade, {'seen':0,'total':0})
+        coverage.append(dict(row, grade=grade, percent=round(100*row['seen']/row['total'],1) if row['total'] else 0))
+    started = ActivitySession.objects.filter(user=request.user).values('content_id')
+    counts = dict(published.filter(pk__in=started).values('kind').annotate(n=Count('pk')).values_list('kind','n'))
     badges=[]
-    if days: badges.append('🌱 اولین قدم')
+    if days: badges.append(('🌱 اولین قدم','با ثبت نخستین فعالیت معتبر این جوانه را گرفتی.'))
     for count in [3,7,14,30,60,100]:
-        if longest>=count: badges.append('🔥 استمرار '+str(count)+' روزه')
-    return render(request,'dashboard.html',{'page_title':'مسیر یادگیری من','current':current,'longest':longest,'calendar':calendar,
-        'today_active':today in days,'badges':badges,'history':ActivitySession.objects.filter(user=request.user).select_related('content').order_by('-started_at')[:30],
+        if longest>=count: badges.append((f'🔥 استمرار {count} روزه',f'حداقل {count} روز پیاپی، هر روز یک فعالیت معتبر داشتی.'))
+    return render(request,'dashboard.html',{'page_title':'مسیر یادگیری من','current':current,'longest':longest,'calendar':calendar,'today':today,'coverage':coverage,'counts':[(label,counts.get(key,0)) for key,label in TYPES],
+        'today_active':today in days,'badges':badges,'history':ActivitySession.objects.filter(user=request.user).select_related('content').order_by('-started_at'),
         'favorites':public_contents().filter(reactions__user=request.user,reactions__favorite=True),'days_count':len(days)})
 
 @login_required
@@ -196,7 +206,7 @@ def publish(request, content_id=None):
             package_id,entry = (existing.package_id,existing.entrypoint) if existing else (None,'')
             if data.get('package') and data['kind'] in {'games','exercises','simulations','animations','quizzes'}:
                 package_id,entry=save_package(data['package'],data.get('entrypoint',''))
-            if data['kind'] in {'lessons','videos'}: package_id,entry=None,''
+            if data.get('video_url') or data['kind'] in {'lessons','videos'}: package_id,entry=None,''
             thumbnail=save_image(data['thumbnail']) if data.get('thumbnail') else existing.thumbnail
             with transaction.atomic():
                 item=existing or Content(author=request.user,slug=uuid.uuid4().hex)
@@ -210,6 +220,14 @@ def publish(request, content_id=None):
                 item.quiz=data.get('quiz',[]) if not package_id else []
                 item.status='pending' if request.POST.get('action')=='submit' else 'draft'
                 item.save()
+            if item.status == 'pending':
+                from django.core.mail import send_mail
+                from django.contrib.auth.models import User
+                recipients = User.objects.filter(is_staff=True, is_active=True).exclude(email='').values_list('email', flat=True).distinct()
+                for recipient in recipients:
+                    if not send_mail('روشنا | محتوای تازه برای بررسی', item.title + '\n' + settings.SITE_ORIGIN.rstrip('/') + '/dashboard/', None, [recipient], fail_silently=True):
+                        messages.warning(request, 'محتوا در صف بررسی است. ارسال اعلان ایمیلی ناموفق بود.')
+                        break
             messages.success(request,'محتوا برای بررسی ارسال شد.' if item.status=='pending' else 'پیش‌نویس ذخیره شد؛ می‌توانید آن را پیش‌نمایش کنید.')
             return redirect(item)
         except ValidationError as error:
@@ -265,6 +283,8 @@ def report(request,slug):
 def activity_start(request,slug):
     if limited(request,'activity-start',15): return JsonResponse({'error':'کمی بعد تلاش کنید.'},status=429)
     item=get_object_or_404(Content,slug=slug,status='published')
+    if item.video_url and item.kind != 'videos':
+        return HttpResponse(status=400)
     session=start_activity(request.user,item)
     return JsonResponse({'id':str(session.pk)})
 
@@ -307,23 +327,41 @@ def teachers(request,pk=None):
     return render(request,'teachers.html',{'teachers':profiles.annotate(published_count=Count('user__contents',filter=Q(user__contents__status='published'))),'query':query,'page_title':'باشگاه معلمان'})
 
 def league(request):
-    rows=[]
-    profiles=Profile.objects.filter(role='student',league_opt_in=True,user__is_active=True)
-    grade=request.GET.get('grade','')
-    if grade.isdigit() and 1<=int(grade)<=12: profiles=profiles.filter(grade=grade)
-    all_days={}
-    for uid,day in ActivityDay.objects.filter(user__profile__league_opt_in=True).values_list('user_id','day'):
-        all_days.setdefault(uid,[]).append(day)
-    for p in profiles:
-        current,longest=streak_for_days(all_days.get(p.user_id,[]))
-        if current: rows.append({'nickname':p.nickname,'avatar':p.avatar,'current':current,'longest':longest,'grade':p.grade})
-    rows.sort(key=lambda row:-row['current'])
-    previous,rank=None,0
-    for i,row in enumerate(rows):
-        if row['current']!=previous: rank=i+1
-        row['rank']=rank
-        previous=row['current']
-    return render(request,'league.html',{'rows':rows[:100],'page_title':'لیگ استمرار یادگیری'})
+    profiles = Profile.objects.filter(role='student', user__is_active=True)
+    grade = request.GET.get('grade', '')
+    selected_grade = int(grade) if grade in {str(i) for i in range(1, 13)} else None
+    if selected_grade:
+        profiles = profiles.filter(grade=selected_grade)
+    days = ActivityDay.objects.filter(user_id__in=profiles.values('user_id'))
+    all_days = {}
+    for uid, day in days.values_list('user_id', 'day'):
+        all_days.setdefault(uid, []).append(day)
+
+    # Rank all active streaks before applying public visibility and display limits.
+    today = timezone.localdate()
+    standings = []
+    for uid, dates in all_days.items():
+        current, longest = streak_for_days(dates, today)
+        if current:
+            standings.append((current, uid, longest))
+    standings.sort(key=lambda entry: (-entry[0], entry[1]))
+    public = {p.user_id: p for p in profiles.filter(league_opt_in=True)}
+    rows, personal = [], None
+    previous = None
+    for position, (current, uid, longest) in enumerate(standings, 1):
+        if current != previous:
+            rank = position
+            previous = current
+        result = {'rank': rank, 'current': current, 'longest': longest}
+        if uid == request.user.pk:
+            personal = result
+        if uid in public and len(rows) < 100:
+            profile = public[uid]
+            rows.append({**result, 'nickname': profile.nickname, 'avatar': profile.avatar, 'grade': profile.grade})
+    return render(request, 'league.html', {
+        'rows': rows, 'personal': personal, 'selected_grade': selected_grade,
+        'page_title': 'لیگ استمرار یادگیری',
+    })
 
 def support(request):
     return render(request,'support.html',{'page_title':'حامی آموزش رایگان باشیم'})

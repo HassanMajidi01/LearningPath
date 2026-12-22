@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block content %}
+<section class="container narrow page-top form-panel"><h1>{{ page_title }}</h1>
+{% if form %}<form method="post">{% csrf_token %}{{ form.as_p }}
+<button class="button primary">{% if validlink %}ذخیرهٔ رمز{% else %}ارسال لینک بازیابی{% endif %}</button></form>
+{% elif validlink == False %}<p>لینک معتبر نیست یا منقضی شده است.</p><a href="/password-reset/">درخواست لینک تازه</a>{% endif %}
+<a class="text-link" href="/login/">بازگشت به ورود</a></section>{% endblock %}
