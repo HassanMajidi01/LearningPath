@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
-from learning import views, community
+from learning import views, community, google_auth
 
 from django.contrib.auth import views as auth
 from django.views.generic import TemplateView
@@ -26,6 +26,9 @@ def reset_page(view, title):
 
 
 urlpatterns = [
+    path('login/google/', google_auth.start, name='google-start'),
+    path('login/google/callback/', google_auth.callback, name='google-callback'),
+    path('login/google/complete/', google_auth.complete, name='google-complete'),
     path('guide/', TemplateView.as_view(template_name='guide.html', extra_context={'page_title':'راهنمای فراسو'}), name='guide'),
     path('board/', TemplateView.as_view(template_name='board.html', extra_context={'page_title':'تخته مجازی'}), name='board'),
     path('password-reset/', ResetRequest.as_view(), name='password_reset'),

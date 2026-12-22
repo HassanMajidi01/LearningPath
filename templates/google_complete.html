@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="container narrow page-top">
+  <h1>{{ page_title }}</h1>
+  <div class="form-panel glass">
+    <details {% if linking %}open{% endif %}>
+      <summary>قبلاً عضو فراسو شده‌ام</summary>
+      <p>برای حفظ سوابق، حساب گوگل را به حساب فعلی‌ات وصل کن.</p>
+      <form method="post">
+        {% csrf_token %}{{ credentials.as_p }}
+        <button class="button primary full" name="action" value="link">اتصال و ورود به حساب فعلی</button>
+      </form>
+    </details>
+    <h2>ساخت حساب تازه</h2>
+    <form method="post">
+      {% csrf_token %}{{ role_form.as_p }}
+      <p>با ساخت حساب، <a href="/privacy/">قوانین و حریم خصوصی</a> را می‌پذیری.</p>
+      <button class="button primary full" name="action" value="create">ساخت حساب با گوگل</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -11,26 +11,24 @@
     if (e.key === 'Escape' && !search.hidden) toggleSearch(false);
   });
   const music = find('#music');
-  let audio, timer, index = 0;
-  function note() {
-    const tones = [293.66,369.99,440,554.37,493.88,440,369.99,329.63,246.94,293.66,369.99,440,392,369.99,329.63,220];
-    const oscillator = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
-    oscillator.frequency.value = tones[index++ % tones.length];
-    gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(.045, now + .08);
-    gain.gain.exponentialRampToValueAtTime(.0001, now + 2);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(); oscillator.stop(now+2);
-  }
-  music.onclick = () => {
-    if (audio) {
-      clearInterval(timer); audio.close(); audio = null;
-    } else {
-      audio = new AudioContext(); note(); timer = setInterval(note, 620);
-    }
-    music.setAttribute('aria-pressed', String(!!audio));
-    music.title = audio ? 'قطع موسیقی' : 'پخش موسیقی';
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.loop = true;
+  audio.volume = 0.35;
+  audio.src = music.dataset.src;
+  function updateMusic() {
+    music.setAttribute('aria-pressed', String(!audio.paused));
+    music.title = audio.paused ? 'پخش موسیقی' : 'توقف موسیقی';
     music.setAttribute('aria-label', music.title);
+  }
+  audio.onplay = audio.onpause = updateMusic;
+  music.onclick = async () => {
+    if (!audio.paused) return audio.pause();
+    try { await audio.play(); }
+    catch (error) {
+      updateMusic();
+      if (error.name !== 'AbortError') toast('پخش موسیقی ممکن نشد. دوباره امتحان کن.');
+    }
   };
   const role = find('#id_role'), grade = find('#id_grade');
   if (role && grade) {

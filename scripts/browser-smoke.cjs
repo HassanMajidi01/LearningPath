@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
     await page.locator('#id_username').fill(username);
     await page.locator('#id_first_name').fill('Sara');
     await page.locator('#id_last_name').fill('Test');
-    await page.locator('#id_email').fill(username+'@example.org');
+    assert.equal(await page.locator('#id_email').count(),0);
     await page.locator('#id_role').selectOption('teacher');
     assert(await page.locator('#id_grade').isHidden());
     await page.locator('#id_role').selectOption('student');

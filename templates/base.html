@@ -23,7 +23,7 @@
     <a href="{% url 'catalog' %}" {% if '/library/' in request.path or '/grade/' in request.path %}aria-current="page"{% endif %}>بانک یادگیری</a>
     <a href="{% url 'teachers' %}">باشگاه معلمان</a><a href="{% url 'league' %}">لیگ دانش‌آموزی</a>
   </nav>
-  <div class="header-actions"><button class="icon-button" id="music" aria-pressed="false" aria-label="پخش موسیقی" title="موسیقی">♫</button>
+  <div class="header-actions"><button class="icon-button" id="music" data-src="{% static 'storytellers-walk.mp3' %}" aria-pressed="false" aria-label="پخش موسیقی" title="موسیقی">♫</button>
     <button class="icon-button" id="find" aria-expanded="false" aria-controls="quick-search" aria-label="جست‌وجو"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
     <button class="icon-button" id="theme-toggle" aria-label="تغییر حالت روشن و تاریک">◐</button>
     <a class="button small secondary support-link" href="{% url 'support' %}" aria-label="حمایت از سایت" title="حمایت از سایت">{% include 'partials/icon.html' with name='heart' %}<span>حمایت از سایت</span></a>

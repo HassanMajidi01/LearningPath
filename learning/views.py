@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from datetime import timedelta
 from functools import wraps
@@ -17,7 +18,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.views.decorators.http import require_POST
-from .forms import TeacherLoginForm, CommentForm, ExperienceForm, ProfileForm, PublishForm, RegisterForm
+from .forms import LoginForm, CommentForm, ExperienceForm, ProfileForm, PublishForm, RegisterForm
 from .models import (ActivityDay, ActivityLock, ActivitySession, AuditLog, Category, Content, ContentVersion, Profile, QuizAttempt, Reaction, Report, TeacherPost, TYPES)
 from .services import (embed_url, normalize, sandbox_url, save_image, save_package, start_activity, streak, streak_for_days, tick_activity)
 
@@ -106,28 +107,35 @@ def content(request, slug):
         'stats':stats,'related':public_contents().filter(category__grade=item.category.grade).exclude(pk=item.pk)[:3],
         'preview':preview,'schema':schema,'page_title':item.title,'meta_description':item.description[:160],'noindex':preview})
 
+def google_enabled():
+    return bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET)
+
+
+def create_profile(user, data, **extra):
+    prefix = 'یادگیرنده ' if data['role'] == 'student' else 'آموزگار '
+    return Profile.objects.create(user=user, role=data['role'], grade=data['grade'],
+                                  nickname=prefix + uuid.uuid4().hex[:6], **extra)
+
+
 def register(request):
     if request.method=='POST' and limited(request,'register',8): return HttpResponse('کمی بعد دوباره تلاش کنید.',status=429)
     form=RegisterForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
         with transaction.atomic():
             user=form.save()
-            Profile.objects.create(user=user,role=form.cleaned_data['role'],nickname=('یادگیرنده ' if form.cleaned_data['role']=='student' else 'آموزگار ') + uuid.uuid4().hex[:6],grade=form.cleaned_data['grade'])
+            create_profile(user, form.cleaned_data)
         login(request,user)
         return redirect('dashboard')
-    return render(request,'form.html',{'form':form,'page_title':'عضو فراسو شو','submit':'ساخت حساب رایگان','register':True,'noindex':True})
+    return render(request,'form.html',{'form':form,'page_title':'عضو فراسو شو','submit':'ساخت حساب رایگان','register':True,'google_enabled':google_enabled(),'noindex':True})
 
 def signin(request):
     if request.method=='POST' and limited(request,'login',10): return HttpResponse('تعداد تلاش‌ها زیاد است؛ یک دقیقه بعد امتحان کنید.',status=429)
-    form=TeacherLoginForm(request,data=request.POST or None)
+    form=LoginForm(request,data=request.POST or None)
     if request.method=='POST' and form.is_valid():
         user = form.get_user()
-        if not user.email and form.cleaned_data.get('email') and getattr(getattr(user, 'profile', None), 'role', None) in ('teacher','student'):
-            user.email = form.cleaned_data['email']
-            user.save(update_fields=['email'])
         login(request,user)
         return redirect('dashboard')
-    return render(request,'form.html',{'form':form,'page_title':'دوباره سلام!','submit':'ورود به فراسو','login':True,'noindex':True})
+    return render(request,'form.html',{'form':form,'page_title':'دوباره سلام!','submit':'ورود به فراسو','login':True,'google_enabled':google_enabled(),'noindex':True})
 
 @require_POST
 def signout(request):
@@ -177,7 +185,12 @@ def profile_edit(request):
 @login_required
 @require_POST
 def delete_account(request):
-    if not request.user.check_password(request.POST.get('password','')):
+    if not request.user.has_usable_password():
+        if (not request.POST.get('confirm_delete') or not getattr(getattr(request.user, 'profile', None), 'google_sub', None)
+                or time.time() - request.session.get('google_login_at', 0) > 300):
+            messages.error(request, 'برای حذف حساب، خارج شو و دوباره با گوگل وارد شو.')
+            return redirect('profile')
+    elif not request.user.check_password(request.POST.get('password','')):
         messages.error(request,'برای حذف حساب رمز فعلی را درست وارد کنید.')
         return redirect('profile')
     if request.user.contents.exists() or request.user.is_staff:
@@ -205,7 +218,7 @@ def publish(request, content_id=None):
         try:
             package_id,entry = (existing.package_id,existing.entrypoint) if existing else (None,'')
             if data.get('package') and data['kind'] in {'games','exercises','simulations','animations','quizzes'}:
-                package_id,entry=save_package(data['package'],data.get('entrypoint',''))
+                package_id,entry=save_package(data['package'])
             if data.get('video_url') or data['kind'] in {'lessons','videos'}: package_id,entry=None,''
             thumbnail=save_image(data['thumbnail']) if data.get('thumbnail') else existing.thumbnail
             with transaction.atomic():

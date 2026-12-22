@@ -7,6 +7,7 @@ TYPES = [('games', 'بازی آموزشی'), ('exercises', 'تمرین تعام�
          ('animations', 'انیمیشن'), ('videos', 'ویدیوی آموزشی'), ('quizzes', 'آزمون آنلاین'), ('lessons', 'درس‌نامه')]
 
 class Profile(models.Model):
+    google_sub = models.CharField(max_length=255, unique=True, null=True, editable=False)
     messaging_email = models.EmailField('ایمیل تأییدشده برای پیام خصوصی', blank=True,
         help_text='فقط پس از احراز معلم بودن، بزرگسالی و مالکیت ایمیل، نشانی حساب را اینجا وارد کنید. برای لغو دسترسی خالی کنید.')
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')

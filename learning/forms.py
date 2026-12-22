@@ -1,47 +1,19 @@
 import json
+import zipfile
+from pathlib import Path
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from .models import Category, Content, Profile, TYPES
-from .services import clean_lesson, embed_url
+from .services import MAX_PACKAGE, clean_lesson, embed_url
 
-class TeacherLoginForm(AuthenticationForm):
-    username = forms.CharField(label='ایمیل دانش‌آموز یا نام کاربری', max_length=254)
-    email = forms.EmailField(label='ایمیل برای حساب قدیمی یا ورود دانش‌آموز با نام کاربری', required=False, max_length=254)
-
-    def clean(self):
-        identifier = self.cleaned_data.get('username', '')
-        email = self.cleaned_data.get('email', '')
-        if '@' in identifier:
-            students = User.objects.filter(email__iexact=identifier, profile__role='student', is_active=True)
-            if students.count() == 1:
-                self.cleaned_data['username'] = students.get().username
-                email = identifier
-        data = super().clean()
-        user = self.get_user()
-        role = getattr(getattr(user, 'profile', None), 'role', None)
-        if role in ('teacher','student') and not user.email:
-            if not email:
-                self.add_error('email', 'برای اولین ورود ایمیل خود را وارد کنید.')
-            elif User.objects.filter(email__iexact=email).exists():
-                self.add_error('email', 'ایمیل دیگری وارد کنید.')
-        elif role == 'student' and (not email or user.email.casefold() != email.casefold()):
-            self.add_error('email', 'ایمیل حساب دانش‌آموز را وارد کنید.')
-        return data
+class LoginForm(AuthenticationForm):
+    username = forms.CharField(label='نام کاربری', max_length=150,
+                               widget=forms.TextInput(attrs={'autocomplete': 'username', 'autofocus': True}))
 
 
-class RegisterForm(UserCreationForm):
-    first_name = forms.CharField(label='نام', max_length=150)
-    last_name = forms.CharField(label='نام خانوادگی', max_length=150)
-    email = forms.EmailField(label='ایمیل', max_length=254)
-
-    def clean_email(self):
-        email = self.cleaned_data['email'].lower()
-        if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError('این ایمیل قبلاً ثبت شده است.')
-        return email
-
+class RoleForm(forms.Form):
     def clean_grade(self):
         if self.cleaned_data.get('role') == 'teacher':
             return Profile._meta.get_field('grade').get_default()
@@ -51,9 +23,14 @@ class RegisterForm(UserCreationForm):
 
     role = forms.ChoiceField(label='نقش شما', choices=[('student','دانش‌آموز'),('teacher','معلم')])
     grade = forms.TypedChoiceField(label='پایه تحصیلی', required=False, choices=[(i, str(i)) for i in range(1,13)], coerce=int)
+
+
+class RegisterForm(UserCreationForm, RoleForm):
+    first_name = forms.CharField(label='نام', max_length=150)
+    last_name = forms.CharField(label='نام خانوادگی', max_length=150)
     class Meta:
         model = User
-        fields = ['username','first_name','last_name','role','email','grade','password1','password2']
+        fields = ['username','first_name','last_name','role','grade','password1','password2']
 
 class ProfileForm(forms.ModelForm):
     grade = forms.TypedChoiceField(label='پایه تحصیلی', choices=[(i,str(i)) for i in range(1,13)],coerce=int)
@@ -69,14 +46,25 @@ class PublishForm(forms.Form):
     topic = forms.ModelChoiceField(label='مبحث', queryset=Category.objects.filter(kind='topic'))
     kind = forms.ChoiceField(label='نوع محتوا',choices=TYPES)
     thumbnail = forms.FileField(label='تصویر شاخص • حداکثر ۱ مگابایت',required=False,widget=forms.FileInput(attrs={'accept':'image/png,image/jpeg,image/webp,image/gif'}))
-    package = forms.FileField(label='فایل HTML یا ZIP • حداکثر ۲۰ مگابایت',required=False,widget=forms.FileInput(attrs={'accept':'.html,.htm,.zip'}))
-    entrypoint = forms.CharField(label='فایل شروع (فقط بسته‌های چندورودی)',required=False,max_length=240)
+    package = forms.FileField(label='فایل HTML تک‌فایلی • حداکثر ۲۰ مگابایت',required=False,widget=forms.FileInput(attrs={'accept':'.html,.htm'}))
     video_url = forms.URLField(label='لینک آموزشی (HTTPS) • ویدئو فقط آپارات یا Google Drive',max_length=200,required=False)
     body = forms.CharField(label='متن درس‌نامه',required=False,widget=forms.Textarea(attrs={'rows':14,'class':'lesson-source'}))
     quiz_json = forms.CharField(label='پرسش‌های آزمون',required=False,widget=forms.Textarea(attrs={'rows':6}))
     def __init__(self,*args, existing=None,**kwargs):
         self.existing = existing
         super().__init__(*args,**kwargs)
+
+    def clean_package(self):
+        upload = self.cleaned_data['package']
+        if not upload:
+            return None
+        if upload.size > MAX_PACKAGE:
+            raise ValidationError('حداکثر حجم فایل HTML بیست مگابایت است.')
+        if Path(upload.name).suffix.lower() not in {'.html', '.htm'} or zipfile.is_zipfile(upload):
+            raise ValidationError('فقط یک فایل HTML با پسوند .html یا .htm بارگذاری کنید.')
+        upload.seek(0)
+        return upload
+
     def clean(self):
         data = super().clean()
         kind,topic = data.get('kind'),data.get('topic')
@@ -97,8 +85,8 @@ class PublishForm(forms.Form):
         if kind == 'videos' and data.get('package'):
             self.add_error('package','آپلود ویدئو مجاز نیست.')
         if kind in {'games','exercises','simulations','animations'} or (kind=='quizzes' and data.get('package')):
-            if not data.get('package') and not (self.existing and self.existing.package_id):
-                self.add_error('package','فایل آموزشی را انتخاب کنید.')
+            if 'package' not in self.errors and not data.get('package') and not (self.existing and self.existing.package_id):
+                self.add_error('package','فایل HTML یا لینک آموزشی وارد کنید.')
         elif kind == 'videos':
             try: embed_url(data.get('video_url',''))
             except (ValidationError,ValueError): self.add_error('video_url','لینک معتبر آپارات یا Google Drive وارد کنید.')

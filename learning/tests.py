@@ -48,19 +48,21 @@ class PlatformTests(TestCase):
         self.addCleanup(self.override.disable);self.addCleanup(self.temp.cleanup)
         from django.core.cache import cache
         cache.clear()
-    def test_student_email_and_reset(self):
+    def test_student_username_login_and_legacy_reset(self):
         from django.core import mail
         data = dict(username='reader', first_name='Sara', last_name='Azad', role='student',
-                    email='reader@example.org', grade=4, password1='StrongPass-746!', password2='StrongPass-746!')
+                    grade=4, password1='StrongPass-746!', password2='StrongPass-746!')
         self.assertEqual(self.client.post('/register/', data).status_code, 302)
         user = User.objects.get(username='reader')
         self.assertEqual(user.get_full_name(), 'Sara Azad')
         self.assertNotIn('Sara', user.profile.nickname)
         self.client.logout()
-        self.assertEqual(self.client.post('/login/', {'username':'reader','password':data['password1']}).status_code,200)
-        self.assertEqual(self.client.post('/login/', {'username':data['email'],'password':data['password1']}).status_code,302)
+        self.assertEqual(user.email, '')
+        self.assertEqual(self.client.post('/login/', {'username':'reader','password':data['password1']}).status_code,302)
         self.client.logout()
-        self.assertEqual(self.client.post('/password-reset/', {'email':data['email']}).status_code,302)
+        user.email = 'reader@example.org'
+        user.save(update_fields=['email'])
+        self.assertEqual(self.client.post('/password-reset/', {'email':user.email}).status_code,302)
         self.assertEqual(len(mail.outbox),1)
         link = mail.outbox[0].body.splitlines()[1]
         self.assertNotIn(data['password1'], mail.outbox[0].body)
@@ -287,13 +289,23 @@ class PlatformTests(TestCase):
         import uuid
         response=self.client.post('/activity/tick/'+str(uuid.uuid4())+'/',data=json.dumps({'visible':True}),content_type='application/json')
         self.assertEqual(response.status_code,400)
-    def test_zip_publication_and_teacher_form_render(self):
+    def test_teacher_upload_only_accepts_html_and_rejects_renamed_archives(self):
         self.client.force_login(self.teacher)
-        self.assertEqual(self.client.get('/publish/').status_code,200)
-        self.assertEqual(self.client.get('/dashboard/').status_code,200)
-        response=self.client.post('/publish/',{'title':'بسته چندفایلی','description':'نمونه','topic':Category.objects.get(path='2/math/symmetry').pk,
-            'kind':'games','thumbnail':picture(),'package':archive({'nested/index.html':'<!doctype html><html>ok</html>','nested/a.js':'let x=1'}),'action':'submit'})
-        self.assertEqual(response.status_code,302)
-        item=Content.objects.get(title='بسته چندفایلی')
-        self.assertEqual(item.entrypoint,'nested/index.html')
-        self.assertEqual(item.category.path,'2/math/symmetry/games')
+        page = self.client.get('/publish/')
+        self.assertContains(page, 'accept=".html,.htm"')
+        self.assertContains(page, 'name="video_url"')
+        self.assertNotContains(page, 'entrypoint')
+        self.assertNotContains(page, 'ZIP')
+        self.assertEqual(self.client.get('/dashboard/').status_code, 200)
+        for name in ('game.zip', 'game.HTML', 'game.htm', 'game.txt'):
+            with self.subTest(name=name):
+                upload = archive({'index.html': '<html>ok</html>'})
+                upload.name = name
+                response = self.client.post('/publish/', {
+                    'title': 'بسته چندفایلی', 'description': 'نمونه',
+                    'topic': Category.objects.get(path='2/math/symmetry').pk,
+                    'kind': 'games', 'thumbnail': picture(), 'package': upload,
+                    'entrypoint': 'index.html', 'action': 'submit',
+                })
+                self.assertContains(response, 'فقط یک فایل HTML')
+                self.assertFalse(Content.objects.filter(title='بسته چندفایلی').exists())

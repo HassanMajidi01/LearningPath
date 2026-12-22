@@ -7,7 +7,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import RegisterForm
+
 from .models import Category, Content, DirectMessage, Profile, TeacherPost
 
 
@@ -26,25 +26,21 @@ class CommunityTests(TestCase):
         cache.clear()
         self.addCleanup(cache.clear)
 
-    def test_email_registration(self):
+    def test_teacher_registration_without_email(self):
         data = dict(username='newone', first_name='Sara', last_name='Azad', role='teacher',
                     password1='Flower-36899!!', password2='Flower-36899!!')
-        self.assertIn('email', RegisterForm(data).errors)
-        response = self.client.post('/register/', dict(data, email='new@example.org'))
+        response = self.client.post('/register/', data)
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(User.objects.get(username='newone').email, 'new@example.org')
-        self.assertIn('email', RegisterForm(dict(data, username='pupil', role='student', grade=2)).errors)
+        self.assertEqual(User.objects.get(username='newone').email, '')
 
     def test_old_teacher_login(self):
         self.first.email = ''
         self.first.set_password('Flower-36899!!')
         self.first.save()
         data = dict(username=self.first.username, password='Flower-36899!!')
-        self.assertContains(self.client.post('/login/', data), 'ایمیل خود را وارد کنید')
-        self.assertNotIn('_auth_user_id', self.client.session)
-        self.assertEqual(self.client.post('/login/', dict(data, email='test@example.org')).status_code, 302)
+        self.assertEqual(self.client.post('/login/', data).status_code, 302)
         self.first.refresh_from_db()
-        self.assertEqual(self.first.email, 'test@example.org')
+        self.assertEqual(self.first.email, '')
         self.assertEqual(self.client.get(self.url).status_code, 403)
 
     def test_likes(self):

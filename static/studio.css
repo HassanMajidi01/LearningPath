@@ -65,3 +65,7 @@ button:hover,.button:hover{box-shadow:0 4px 22px #239ae64d,0 0 0 2px #34bb9d55}
 @media(min-width:1000px){.coverage{grid-template-columns:repeat(4,1fr)}}
 
 @media(max-width:370px){.site-header .brand img{display:none}.site-header .brand>span{font-size:16px}}
+
+.google-option {text-align:center;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.google-option small {display:block;margin-top:8px;color:var(--muted)}
+.google-option button:disabled {cursor:not-allowed;color:var(--muted)}

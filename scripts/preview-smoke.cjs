@@ -18,10 +18,14 @@ const assert = require('node:assert/strict');
     await page.locator('#find').click();
     assert(await page.locator('#quick-search input').evaluate(el=>el===document.activeElement));
     await page.keyboard.press('Escape');
-    for(const state of ['false','true','false']){
-      assert.equal(await page.locator('#music').getAttribute('aria-pressed'),state);
-      if(state==='true'||await page.locator('#music').getAttribute('title')==='موسیقی') await page.locator('#music').click();
-    }
+    const music = page.locator('#music');
+    assert.equal(await music.getAttribute('aria-pressed'),'false');
+    const track = page.waitForResponse(r=>r.url().endsWith('/storytellers-walk.mp3'));
+    await music.click();
+    assert((await track).ok());
+    await page.waitForSelector('#music[aria-pressed=true]');
+    await music.click();
+    await page.waitForSelector('#music[aria-pressed=false]');
     assert.equal(response.status(),200);
     assert(response.headers()['content-security-policy'].includes("form-action 'none'"));
     await page.evaluate(()=>document.fonts.ready);
