@@ -75,7 +75,7 @@ def main():
                     raise RuntimeError(f'Cannot export {url}: HTTP {response.status_code}')
                 category = url[len('/grade/'):].strip('/') if url.startswith('/grade/') else ''
                 save(url, prepare(response.content.decode('utf-8'), category))
-            for url, title in [('/login/','ورود به روشنا'),('/register/','عضویت در روشنا'),('/dashboard/','پنل کاربری'),('/publish/','کارگاه معلم'),('/profile/','پروفایل'),('/admin/','مدیریت')]:
+            for url, title in [('/login/','ورود به فراسو'),('/register/','عضویت در فراسو'),('/dashboard/','پنل کاربری'),('/publish/','کارگاه معلم'),('/profile/','پروفایل'),('/admin/','مدیریت')]:
                 request = RequestFactory().get(url)
                 request.user = AnonymousUser()
                 request.session = {}

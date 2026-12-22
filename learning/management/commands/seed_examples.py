@@ -54,11 +54,11 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(refresh_symmetry()))
             return
         call_command('bootstrap')
-        user,created=User.objects.get_or_create(username='roshna-editorial',defaults={'first_name':'روشنا'})
+        user,created=User.objects.get_or_create(username='roshna-editorial',defaults={'first_name':'فراسو'})
         if created:
             user.set_unusable_password()
             user.save()
-        Profile.objects.get_or_create(user=user,defaults={'role':'teacher','nickname':'کارگاه نمونهٔ روشنـا','bio':'محتواهای تألیفی آزمایشی برای بررسی امکانات پلتفرم.','avatar':'🌱'})
+        Profile.objects.get_or_create(user=user,defaults={'role':'teacher','nickname':'کارگاه نمونهٔ فراسو','bio':'محتواهای تألیفی آزمایشی برای بررسی امکانات پلتفرم.','avatar':'🌱'})
         examples=[
             ('sample-symmetry','دو نیمه، یک شگفتی','games','symmetry','بازی تألیفی آزمایشی؛ خانه‌ها را قرینه کن و مفهوم تقارن را تجربه کن.'),
             ('sample-symmetry-lesson','تقارن را دور و برت پیدا کن','lessons','symmetry','درس‌نامهٔ تألیفی آزمایشی؛ با تا کردن کاغذ و نگاه به طبیعت، تقارن را کشف کن.'),

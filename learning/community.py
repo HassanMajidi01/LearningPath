@@ -53,8 +53,8 @@ def like(request, pk):
 
 def notify(recipient):
     try:
-        sent = send_mail('پیام خصوصی تازه در روشنا',
-                         'در روشنا پیام تازه‌ای داری. برای خواندن آن وارد پنل معلم شو.\n'
+        sent = send_mail('پیام خصوصی تازه در فراسو',
+                         'در فراسو پیام تازه‌ای داری. برای خواندن آن وارد پنل معلم شو.\n'
                          + settings.SITE_ORIGIN.rstrip('/') + reverse('inbox'),
                          settings.DEFAULT_FROM_EMAIL, [recipient.email])
         return bool(sent)

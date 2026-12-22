@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'desktop horizontal overflow');
     await page.screenshot({path:'test-results/home-desktop.png',fullPage:true});
     await page.locator('#theme-toggle').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await page.screenshot({path:'test-results/home-dark.png',fullPage:true});
     await page.locator('#theme-toggle').click();
     await page.setViewportSize({width:390,height:844});

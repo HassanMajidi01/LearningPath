@@ -91,7 +91,7 @@
   get('expand').hidden = !document.fullscreenEnabled;
   get('save').onclick = () => {
     const link = document.createElement('a');
-    link.download = 'roshna.png'; link.href = canvas.toDataURL(); link.click();
+    link.download = 'farasoo.png'; link.href = canvas.toDataURL(); link.click();
   };
   render();
 })();

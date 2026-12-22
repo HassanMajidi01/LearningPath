@@ -47,7 +47,7 @@ def home(request):
     items = public_contents()
     return render(request,'home.html',{'items':items[:6], 'content_count':items.count(),
         'teacher_count':Profile.objects.filter(role='teacher',user__contents__status='published').distinct().count(),
-        'types':TYPES,'page_title':'روشنا؛ هر روز، یک کشف تازه','meta_description':'یادگیری رایگان با بازی، تمرین تعاملی و درس‌نامه آنلاین برای پایه اول تا دوازدهم.'})
+        'types':TYPES,'page_title':'فراسو؛ فراتر از مرزهای دانش، به سوی افق‌های تازه','meta_description':'یادگیری رایگان با بازی، تمرین تعاملی و درس‌نامه آنلاین برای پایه اول تا دوازدهم.'})
 
 def catalog(request, path=None):
     category = get_object_or_404(Category,path=path) if path else None
@@ -115,7 +115,7 @@ def register(request):
             Profile.objects.create(user=user,role=form.cleaned_data['role'],nickname=('یادگیرنده ' if form.cleaned_data['role']=='student' else 'آموزگار ') + uuid.uuid4().hex[:6],grade=form.cleaned_data['grade'])
         login(request,user)
         return redirect('dashboard')
-    return render(request,'form.html',{'form':form,'page_title':'عضو روشنـا شو','submit':'ساخت حساب رایگان','register':True,'noindex':True})
+    return render(request,'form.html',{'form':form,'page_title':'عضو فراسو شو','submit':'ساخت حساب رایگان','register':True,'noindex':True})
 
 def signin(request):
     if request.method=='POST' and limited(request,'login',10): return HttpResponse('تعداد تلاش‌ها زیاد است؛ یک دقیقه بعد امتحان کنید.',status=429)
@@ -127,7 +127,7 @@ def signin(request):
             user.save(update_fields=['email'])
         login(request,user)
         return redirect('dashboard')
-    return render(request,'form.html',{'form':form,'page_title':'دوباره سلام!','submit':'ورود به روشنـا','login':True,'noindex':True})
+    return render(request,'form.html',{'form':form,'page_title':'دوباره سلام!','submit':'ورود به فراسو','login':True,'noindex':True})
 
 @require_POST
 def signout(request):
@@ -225,7 +225,7 @@ def publish(request, content_id=None):
                 from django.contrib.auth.models import User
                 recipients = User.objects.filter(is_staff=True, is_active=True).exclude(email='').values_list('email', flat=True).distinct()
                 for recipient in recipients:
-                    if not send_mail('روشنا | محتوای تازه برای بررسی', item.title + '\n' + settings.SITE_ORIGIN.rstrip('/') + '/dashboard/', None, [recipient], fail_silently=True):
+                    if not send_mail('فراسو | محتوای تازه برای بررسی', item.title + '\n' + settings.SITE_ORIGIN.rstrip('/') + '/dashboard/', None, [recipient], fail_silently=True):
                         messages.warning(request, 'محتوا در صف بررسی است. ارسال اعلان ایمیلی ناموفق بود.')
                         break
             messages.success(request,'محتوا برای بررسی ارسال شد.' if item.status=='pending' else 'پیش‌نویس ذخیره شد؛ می‌توانید آن را پیش‌نمایش کنید.')

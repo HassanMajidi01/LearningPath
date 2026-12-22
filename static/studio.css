@@ -11,7 +11,7 @@ button:hover,.button:hover{box-shadow:0 4px 22px #239ae64d,0 0 0 2px #34bb9d55}
 #contact a{margin:8px 0 0 8px}
 @media(min-width:1001px){.type-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:1150px){.header-actions .support-link span{display:none}.header-actions .support-link{padding:8px}.site-header{gap:8px}.header-actions{gap:5px}}
-@media(max-width:650px){.site-header .brand span,.header-actions .primary span{display:none}.site-header .brand img{width:32px;height:32px}.site-header .header-actions{gap:4px}.site-header .header-actions :is(.support-link,.icon-button){width:32px;height:34px;min-width:32px;padding:4px}.site-header .header-actions .primary{padding:8px;white-space:nowrap}}
+@media(max-width:650px){.site-header .brand{gap:4px}.site-header .brand>span{font-size:18px}.site-header .brand small,.header-actions .primary span{display:none}.site-header .brand img{width:32px;height:32px}.site-header .header-actions{gap:4px}.site-header .header-actions :is(.support-link,.icon-button){width:32px;height:34px;min-width:32px;padding:4px}.site-header .header-actions .primary{padding:8px;white-space:nowrap}}
 .dashboard-grid .stat-card:first-child,.route li:first-child,.type-card:nth-child(1),.content-card:nth-child(4n+1){background:var(--peach)}
 .dashboard-grid .stat-card:nth-child(2),.route li:nth-child(2),.type-card:nth-child(2),.type-card:nth-child(7),.content-card:nth-child(4n+2){background:var(--sky)}
 .dashboard-grid .stat-card:nth-child(3),.route li:nth-child(3),.type-card:nth-child(3),.type-card:nth-child(6),.content-card:nth-child(4n+3){background:var(--mint)}
@@ -63,3 +63,5 @@ button:hover,.button:hover{box-shadow:0 4px 22px #239ae64d,0 0 0 2px #34bb9d55}
 .calendar-grid .calendar-day:last-child{outline:2px solid #398ae0;outline-offset:2px}
 .dashboard-grid .today-card{background:color-mix(in srgb,var(--sun) 22%,var(--paper))}
 @media(min-width:1000px){.coverage{grid-template-columns:repeat(4,1fr)}}
+
+@media(max-width:370px){.site-header .brand img{display:none}.site-header .brand>span{font-size:16px}}

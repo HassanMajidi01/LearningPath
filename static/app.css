@@ -30,8 +30,8 @@ html[data-theme=dark]{--ink:#e3f1ec;--muted:#a3bcb2;--brand:#94d2b6;--brand-dark
 
 /* Liquid glass surfaces */
 :root {
-  --bg:#f3fafc; --ink:#10364a; --muted:#466373; --brand:#006e65; --brand-dark:#00565c;
-  --haze:#97eedb; --water:#96cdfc; --glint:#ffffffec; --edge:#ffffffb8;
+  --bg:#f3fafc; --ink:#10364a; --muted:#466373; --brand:#075eae; --brand-dark:#124881;
+  --haze:#bbecff; --water:#96cdfc; --glint:#ffffffec; --edge:#ffffffb8;
   --glass:#ffffff93; --depth:#13679723; --line:#1a638228;
   --shadow:0 12px 34px var(--depth),0 2px 6px #15394a09;
   --bevel:inset 0 2px 2px var(--glint),inset 1px -2px 3px var(--edge),inset 0 -6px 15px var(--depth);
@@ -39,19 +39,20 @@ html[data-theme=dark]{--ink:#e3f1ec;--muted:#a3bcb2;--brand:#94d2b6;--brand-dark
   --spring:cubic-bezier(.2,.8,.24,1.22);
 }
 html[data-theme=dark] {
-  --bg:#071928; --paper:#102b3b; --ink:#eafaff; --muted:#b3cdd8; --brand:#75f0d2; --brand-dark:#afffe9;
-  --haze:#09584f; --water:#113c76; --glint:#d5ffff6b; --edge:#abecff33;
-  --glass:#0e2b40ad; --depth:#01092247; --line:#a5dcef38;
+  --bg:#040e24; --paper:#0c2042; --ink:#eafaff; --muted:#b3cdd8; --brand:#62e6ff; --brand-dark:#aff6ff;
+  --haze:#063b78; --water:#19295e; --glint:#d5ffff6b; --edge:#abecff33;
+  --glass:#08234bad; --depth:#01092247; --line:#85cfff45; --mint:#10365a; --sky:#173466; --peach:#33285a;
 }
+html {background:var(--bg)}
 body {isolation:isolate}
 .ambient {position:fixed;inset:0;width:auto;height:auto;border-radius:0;filter:none;opacity:1}
 .ambient-one {background:radial-gradient(ellipse 56% 75% at 8% 19%,var(--haze),transparent 85%),radial-gradient(ellipse 55% 69% at 34% 80%,var(--water),transparent 82%),radial-gradient(ellipse 38% 59% at 98% 4%,var(--water),transparent 85%);opacity:.74}
 .ambient-two {background:radial-gradient(ellipse 92% 95% at 18% -23%,transparent 68%,var(--edge) 68.2%,transparent 71%),radial-gradient(ellipse 83% 85% at 90% 127%,transparent 76%,var(--edge) 76.2%,transparent 81%);opacity:.65}
-:is(.site-header,.mobile-nav,.search-box,.filter-bar,.content-actions,.learning-strip,.player-toolbar,.lens-caption,.icon-button,.button.secondary) {
+:is(.site-header,.mobile-nav,.search-box,.filter-bar,.content-actions,.learning-strip,.player-toolbar,.icon-button,.button.secondary) {
   background:var(--paper);border:1px solid var(--edge);box-shadow:var(--bevel),var(--shadow)
 }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  :is(.site-header,.mobile-nav,.search-box,.filter-bar,.content-actions,.learning-strip,.player-toolbar,.lens-caption,.icon-button,.button.secondary) {
+  :is(.site-header,.mobile-nav,.search-box,.filter-bar,.content-actions,.learning-strip,.player-toolbar,.icon-button,.button.secondary) {
     background:var(--wash);-webkit-backdrop-filter:blur(22px) saturate(155%);backdrop-filter:blur(22px) saturate(155%)
   }
 }
@@ -62,9 +63,9 @@ body {isolation:isolate}
 .desktop-nav a:is(:hover,:focus-visible,[aria-current])::after {transform:scaleX(1)}
 .button,.search-box,.search-box button {border-radius:99px}
 .button.primary,.search-box button,html[data-theme=dark] .button.primary {
-  color:white;background:linear-gradient(165deg,#0c9488,#00685f 57%,#005f76);
+  color:white;background:linear-gradient(165deg,#138cd6,#095bbb 57%,#393ab1);
   box-shadow:inset 0 2px 3px #ffffff78,inset 0 -2px 4px #003c5777,0 6px 15px #007f8030;
-  border:1px solid #00797655
+  border:1px solid #65cdff99
 }
 .button.primary:hover,.search-box button:hover {filter:brightness(1.1)}
 .search-box {padding-inline:20px 9px;transition:box-shadow .25s,transform .25s}
@@ -73,28 +74,28 @@ body {isolation:isolate}
 .hero .search-box input {font-size:15px}
 .hero-suggestions {font-size:12px}
 .hero-suggestions a {border-bottom:1px dotted currentColor}
-.hero {padding-block:54px 62px}
-.highlight {background:linear-gradient(105deg,#0964b3,#008270);background-clip:text;color:transparent}
-html[data-theme=dark] .highlight {background-image:linear-gradient(105deg,#7ebeff,#74ffcd)}
-.hero-art {display:grid;place-items:center;position:relative;isolation:isolate;width:min(100%,530px);aspect-ratio:1;justify-self:center;border-radius:50%}
-.lens,.drop {position:absolute;border-radius:50%;border:1px solid #ffffffbc;
-  background:radial-gradient(ellipse at var(--light-x,30%) var(--light-y,14%),#ffffffbb,transparent 31%),
-    radial-gradient(circle at 63% 73%,transparent 43%,#33b1e536 70%,#ffffff9c 78%,transparent 82%),
-    linear-gradient(146deg,#faffff77,#6bead84d 42%,#318de852 80%,#a1eeff66);
-  box-shadow:inset 4px 6px 8px #fff9,inset -7px -10px 16px #0574ba32,inset 0 -4px 5px #fff,inset 0 0 46px #5cbce871,0 30px 44px -14px #006caa45}
-.lens {inset:5%;display:grid;place-items:center;overflow:hidden}
-.lens::before,.drop::before {content:"";position:absolute;inset:3%;border-radius:50%;border:2px solid transparent;border-top-color:white;border-bottom-color:#fff8;transform:rotate(-30deg);mask-image:linear-gradient(100deg,transparent 8%,black,transparent 88%)}
-.lens::after {content:"";position:absolute;inset:0;background:linear-gradient(125deg,transparent 22%,#fff5 28%,transparent 36%,transparent 66%,#ffffff38 70%,transparent 76%);background-size:200% 100%;background-position:50%}
-.axis {position:absolute;inset:6% auto 12%;border-inline-start:2px dashed #06648b60}
-.specimen {width:84%;transform:translateY(-5%);filter:drop-shadow(0 16px 12px #00477e44)}
-.wings {transform-origin:center}
-.drop {width:17%;aspect-ratio:1;box-shadow:inset 2px 3px 4px #fffd,inset -4px -5px 8px #08408438,inset 0 -2px 3px #fffe,0 10px 18px #0b64952e}
-.drop-a {left:1%;top:9%;background-color:#52dccd99}
-.drop-b {right:1%;bottom:14%;width:12%;background-color:#59b3ffa6}
-.drop-c {right:13%;top:3%;width:6%}
-.lens-caption {position:absolute;bottom:2%;display:flex;align-items:center;gap:24px;border-radius:28px;padding:10px 19px;font-size:18px;font-weight:850;line-height:1.6}
-.lens-caption small {display:block;font-size:11px;font-weight:500}
-.lens-caption>span+span {border-radius:50%;width:42px;height:42px;display:grid;place-items:center;background:var(--paper);font-size:22px;color:var(--brand)}
+
+.hero {gap:4%;padding-block:46px 32px;grid-template-columns:1fr 1.05fr}
+.hero h1 {max-width:none;font-size:clamp(32px,4vw,57px);letter-spacing:-1.3px;color:var(--brand);line-height:1.65}
+.highlight {display:block;color:#6840ac}
+.hero-description {margin-top:12px;color:var(--ink)}
+.hero-art {display:block;position:relative;width:100%;aspect-ratio:4/3;justify-self:center;border-radius:30px;
+  background:radial-gradient(ellipse,#102f62 20%,#030d25 75%);isolation:isolate;overflow:hidden}
+html[data-theme=dark] .hero-art {overflow:visible;mix-blend-mode:screen;background:radial-gradient(ellipse,#0b52a55e,transparent 71%)}
+html[data-theme=dark] .hero h1 {color:#86efff;text-shadow:0 0 26px #219dff69}
+html[data-theme=dark] .highlight {color:#dfb6ff;text-shadow:0 0 26px #a958ff85}
+/* Three silhouettes share one download. Keep the orbit with the globe. */
+.hero-art > * {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.book-light,.instruments {background:url(earth.webp) center/contain no-repeat}
+.globe {--depth:.48;mask-image:linear-gradient(black 62%,transparent 64%);clip-path:polygon(27% 0,78% 0,79% 26%,72% 50%,65% 60%,52% 64%,44% 64%,27% 58%,20% 51%,20% 38%,27% 33%)}
+.book-light {--depth:-.18;mask-image:linear-gradient(transparent 54%,black 64%);clip-path:polygon(0 68%,20% 68%,22% 54%,44% 63%,52% 63%,75% 54%,75% 67%,100% 67%,100% 100%,0 100%)}
+.instruments {--depth:1.1;clip-path:polygon(0 0,27% 0,27% 33%,20% 38%,20% 68%,0 68%,0 0,78% 0,100% 0,100% 67%,75% 67%,72% 50%,79% 26%,78% 0)}
+#grades {margin-top:12px;scroll-margin-top:20px}
+#grades h2 {display:flex;align-items:center;justify-content:center;gap:18px;font-size:clamp(17px,2vw,24px);margin-bottom:24px}
+#grades h2::after,#grades h2::before {content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--brand));box-shadow:0 0 9px #32baff88}
+#grades h2::before {transform:scaleX(-1)}
+#grades + .learning-strip {margin-top:42px}
+@media(max-width:650px){.hero{grid-template-columns:1fr}.hero-description{margin-inline:auto}}
 .learning-strip {border-radius:30px}
 .learning-strip>div>span {display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:50%;background:var(--glass);box-shadow:var(--bevel)}
 .learning-strip p {font-size:14px}
@@ -114,7 +115,7 @@ html[data-theme=dark] .highlight {background-image:linear-gradient(105deg,#7ebef
 @media(max-width:950px) {
   .learning-strip {padding:20px 12px}
   .hero-suggestions {font-size:10px}
-  .lens-caption {font-size:15px;padding:8px 15px;gap:15px}
+
 }
 @media(max-width:650px) {
   .hero {padding-block:30px 36px;gap:24px}
@@ -130,21 +131,14 @@ html[data-theme=dark] .highlight {background-image:linear-gradient(105deg,#7ebef
 @media(forced-colors:active) {.highlight{color:CanvasText}}
 @media(prefers-reduced-motion:no-preference) {
   .hero-art {animation:appear .75s ease-out}
-  .wings {animation:flutter 1.8s .3s ease-in-out}
-  .hero-art:is(:hover,:focus-visible) .wings {animation:flap 1.4s ease-in-out infinite alternate}
-  .hero-art:is(:hover,:focus-visible) .lens::after {animation:sweep 1.1s ease-out}
-  .drop {animation:bob 3.7s ease-in-out 1}
-  .drop-b {animation-delay:.5s}
+
   .underline path {stroke-dasharray:305;animation:trace .8s .35s backwards ease-in-out}
   .page-top,.auth-layout,.message,details[open]>form {animation:appear .4s ease-out}
-  .button,.icon-button,.type-card,.grade-card,.teacher-card,.mobile-nav a,.lens-caption {transition:transform .32s var(--spring),box-shadow .3s,background-color .3s}
-  .hero-art:is(:hover,:focus-visible) .lens-caption,.mobile-nav a:hover {transform:translateY(-5px)}
+  .button,.icon-button,.type-card,.grade-card,.teacher-card,.mobile-nav a {transition:transform .32s var(--spring),box-shadow .3s,background-color .3s}
+
   :is(.button,.icon-button,.mobile-nav a,.search-box button,.grade-card,.type-card):active {transform:scale(.95)}
   @keyframes trace {from{stroke-dashoffset:-305}to{stroke-dashoffset:0}}
-  @keyframes bob {50%{transform:translateY(-13%)}}
-  @keyframes flutter {25%,70%{transform:scaleX(.78)}45%{transform:scaleX(.99)}}
-  @keyframes flap {to{transform:scaleX(.83)}}
-  @keyframes sweep {from{background-position:100%}to{background-position:0%}}
+
 }
 
 .header-actions .support-link {gap:7px;color:var(--brand)}
@@ -167,20 +161,31 @@ html[data-theme=dark] .highlight {background-image:linear-gradient(105deg,#7ebef
   background:radial-gradient(circle,var(--brand) 1px,transparent 1.5px) center top / 28px 28px;
   opacity:.27;mask-image:linear-gradient(90deg,black,transparent 36% 64%,black);
 }
-.symmetry-orbit {
-  position:absolute;width:100%;overflow:visible;color:var(--brand);pointer-events:none;
-}
-.hero-art > * {pointer-events:none}
+
 @media(prefers-reduced-motion:no-preference) {
   .ambient-two::before {transform:translateY(var(--drift,0px))}
-  .symmetry-orbit {--depth:-.85}
-  .lens {--depth:-.25}
-  .axis,.specimen {--depth:.55}
-  .drop-a {--depth:1.2}
-  .drop-b {--depth:1.5}
-  .drop-c {--depth:.65}
-  .hero-art :is(.symmetry-orbit,.lens,.axis,.specimen,.drop) {
+  .hero-art > * {
     translate:calc(var(--depth-x,0px) * var(--depth)) calc(var(--depth-y,0px) * var(--depth));
     transition:translate .22s ease-out;
   }
+  .mobile-nav a:hover {transform:translateY(-5px)}
+  .globe {animation:float-earth 5s ease-in-out infinite}
+  @keyframes float-earth {50%{transform:translateY(-1.6%)}}
 }
+html[data-theme=dark] .grade-card {
+  --accent:#c391ff;
+  border-color:color-mix(in srgb,var(--accent) 66%,transparent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--paper)),var(--paper));
+  box-shadow:inset 0 1px 5px color-mix(in srgb,var(--accent) 48%,transparent),0 4px 20px #01061555;
+}
+html[data-theme=dark] .grade-card:nth-child(6n+2){--accent:#46eaff}
+html[data-theme=dark] .grade-card:nth-child(6n+3){--accent:#ffc562}
+html[data-theme=dark] .grade-card:nth-child(6n+4){--accent:#47edc0}
+html[data-theme=dark] .grade-card:nth-child(6n+5){--accent:#63aaff}
+html[data-theme=dark] .grade-card:nth-child(6n){--accent:#f394ff}
+html[data-theme=dark] .grade-card strong {background:#03102b80;color:var(--accent);text-shadow:0 0 15px currentColor}
+html[data-theme=dark] .grade-card:hover {box-shadow:0 0 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.grade-card span:not(.grade-arrow){font-size:14px}
+.grade-card small{font-size:11px}
+@media(max-width:1150px){.grade-card span:not(.grade-arrow){font-size:12px}}
+@media(max-width:380px){.grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -26,7 +26,7 @@ def reset_page(view, title):
 
 
 urlpatterns = [
-    path('guide/', TemplateView.as_view(template_name='guide.html', extra_context={'page_title':'راهنمای روشنا'}), name='guide'),
+    path('guide/', TemplateView.as_view(template_name='guide.html', extra_context={'page_title':'راهنمای فراسو'}), name='guide'),
     path('board/', TemplateView.as_view(template_name='board.html', extra_context={'page_title':'تخته مجازی'}), name='board'),
     path('password-reset/', ResetRequest.as_view(), name='password_reset'),
     path('password-reset/sent/', reset_page(auth.PasswordResetDoneView, 'اگر حساب فعالی با این ایمیل وجود داشته باشد، لینک بازیابی ارسال می‌شود.'), name='password_reset_done'),

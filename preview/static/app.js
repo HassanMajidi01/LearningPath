@@ -3,7 +3,7 @@ const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => [...root.querySelectorAll(s)];
 const csrf = () => $('input[name=csrfmiddlewaretoken]')?.value || document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=')[1];
 const toast = text => { const el=$('#toast');el.textContent=text;el.hidden=false;setTimeout(()=>el.hidden=true,4000); };
-try{document.documentElement.dataset.theme=localStorage.getItem('roshna-theme')||'light';}catch{}
+try{document.documentElement.dataset.theme=localStorage.getItem('roshna-theme')||'dark';}catch{}
 $('#theme-toggle')?.addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('roshna-theme',theme);}catch{}});
 // Store only tree expansion and theme locally. Never store lesson/account data here.
 $$('.tree-node').forEach((node,i)=>{try{const value=sessionStorage.getItem('tree-'+i);if(value!==null&&!node.querySelector('.selected'))node.open=value==='true';}catch{}node.addEventListener('toggle',()=>{try{sessionStorage.setItem('tree-'+i,node.open);}catch{}});});
@@ -80,7 +80,7 @@ if(publishForm){
   publishForm.addEventListener('submit',()=>{if(questions.length)$('#id_quiz_json').value=JSON.stringify(questions);});
 }
 
-// Move only decorative layers. Keep hit areas and the symmetry axis stable.
+// Move only decorative layers. Keep hit areas stable.
 const allowMotion = matchMedia('(prefers-reduced-motion: no-preference)');
 const scene = $('.hero-art');
 const backdrop = $('.ambient-two');
@@ -100,8 +100,6 @@ function paintDepth() {
   const scroll = clamp((innerHeight - bounds.top - bounds.bottom) / innerHeight);
   scene.style.setProperty('--depth-x', x * bounds.width * .035 + 'px');
   scene.style.setProperty('--depth-y', (y * .025 - scroll * .07) * bounds.width + 'px');
-  scene.style.setProperty('--light-x', 30 + x * 25 + '%');
-  scene.style.setProperty('--light-y', 14 + y * 12 + '%');
 }
 
 function queueDepth() {

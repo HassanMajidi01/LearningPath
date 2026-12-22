@@ -26,24 +26,26 @@ const assert = require('node:assert/strict');
     assert(response.headers()['content-security-policy'].includes("form-action 'none'"));
     await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.fonts.check('16px Vazirmatn')));
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    assert(await page.locator('.globe').evaluate(img=>img.naturalWidth>0));
     assert.equal(await page.locator('.grade-card').count(),12);
     await page.screenshot({path:'test-results/preview/desktop.png',fullPage:true});
     await page.locator('#theme-toggle').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
-    await page.screenshot({path:'test-results/preview/dark.png',fullPage:true});
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    await page.screenshot({path:'test-results/preview/light.png',fullPage:true});
     await page.locator('#theme-toggle').click();
     await page.setViewportSize({width:390,height:844});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.screenshot({path:'test-results/preview/mobile.png',fullPage:true});
-    const layers = () => page.evaluate(() => ['.symmetry-orbit','.lens','.drop-b'].map(
+    const layers = () => page.evaluate(() => ['.book-light','.globe','.instruments'].map(
       selector => getComputedStyle(document.querySelector(selector)).translate));
     assert.deepEqual(await layers(), ['none','none','none']);
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.lens')).translate !== 'none');
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.globe')).translate !== 'none');
     await page.waitForTimeout(350);
     const before = await layers();
     await page.evaluate(()=>scrollTo({top:200,behavior:'instant'}));
-    await page.waitForFunction(previous => ['.symmetry-orbit','.lens','.drop-b'].every(
+    await page.waitForFunction(previous => ['.book-light','.globe','.instruments'].every(
       (selector,i) => getComputedStyle(document.querySelector(selector)).translate !== previous[i]),before);
     const after = await layers();
     assert.equal(new Set(after).size,3);

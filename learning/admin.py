@@ -43,4 +43,4 @@ class ResourceCommentAdmin(admin.ModelAdmin):
 
 for model in [Curriculum,ContentVersion,Reaction,ActivityDay,ActivityRule,QuizAttempt,Report,AuditLog]:
     admin.site.register(model)
-admin.site.site_header = 'روشنا | مدیریت پلتفرم'
+admin.site.site_header = 'فراسو | مدیریت پلتفرم'
