@@ -6,9 +6,11 @@
   </div>
   <a class="hero-art" href="#grades" aria-label="انتخاب پایهٔ تحصیلی">
     <img class="globe" src="{% static 'earth.webp' %}" alt="" width="1448" height="1086" fetchpriority="high">
+    <canvas class="orbit" data-map="{% static 'continents.svg' %}" aria-hidden="true"></canvas>
     <span class="book-light"></span>
     <span class="instruments"></span>
   </a>
+  <script src="{% static 'orbit.js' %}" defer></script>
 </section>
 <section class="section container" id="grades"><h2>پایهٔ تحصیلی‌ات را انتخاب کن</h2><div class="grade-grid">{% for grade in grade_categories %}<a class="grade-card {% if grade.grade <= 6 %}elementary{% elif grade.grade <= 9 %}middle{% else %}high{% endif %}" href="{{ grade.get_absolute_url }}"><strong>{{ grade.grade|fa }}</strong><span>{{ grade.title }}</span><small>{% if grade.grade <= 6 %}دبستان{% elif grade.grade <= 9 %}متوسطه اول{% else %}متوسطه دوم{% endif %}</small><span class="grade-arrow">↗</span></a>{% endfor %}</div></section>
 <section class="learning-strip container"><div><span>{% include "partials/icon.html" with name="browser" %}</span><p>یادگیری در مرورگر<small>بدون دانلود و نصب</small></p></div><div><span>{% include "partials/icon.html" with name="teachers" %}</span><p>با همراهی معلم‌ها<small>محتوای بررسی‌شده</small></p></div><div><span>{% include "partials/icon.html" with name="steps" %}</span><p>از اول تا دوازدهم<small>یک مسیر برای همه</small></p></div><div><span>{% include "partials/icon.html" with name="heart" %}</span><p>همیشه رایگان<small>با حمایت داوطلبانه</small></p></div></section>
