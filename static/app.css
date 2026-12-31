@@ -202,3 +202,14 @@ html[data-theme=dark] .grade-card:hover {box-shadow:0 0 18px color-mix(in srgb,v
 .grade-card small{font-size:11px}
 @media(max-width:1150px){.grade-card span:not(.grade-arrow){font-size:12px}}
 @media(max-width:380px){.grade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#trail:not([hidden]) {
+  position:fixed; inset:0; z-index:9999;
+  display:grid; place-content:center; justify-items:center;
+  background:radial-gradient(ellipse at center,#103753,#061329 70%);
+  color:#eefaff; font:600 17px/2 Vazirmatn,Tahoma,sans-serif;
+  transition:opacity .14s;
+}
+#trail canvas {width:min(84vw,336px); image-rendering:pixelated}
+#trail.done {opacity:0; pointer-events:none}
+@media(prefers-reduced-motion:reduce){#trail:not([hidden]){transition:none}}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>پیش‌نمایش بارگذاری</title>
+<style>
+#trail {
+  position:fixed; inset:0; z-index:9999;
+  display:grid; place-content:center; justify-items:center;
+  background:radial-gradient(ellipse at center,#103753,#061329 70%);
+  color:#eefaff; font:600 17px/2 Vazirmatn,Tahoma,sans-serif;
+  transition:opacity .14s;
+}
+#trail.done {opacity:0; pointer-events:none}
+#trail canvas {width:min(84vw,336px); image-rendering:pixelated}
+#trail button {
+  margin-top:16px; padding:5px 22px; border-radius:24px;
+  background:#123751; color:#82ffda; border:1px solid #39ceae;
+  font:inherit; font-size:14px; cursor:pointer;
+}
+#trail button:hover {background:#185068}
+#trail button:focus-visible {outline:3px solid #ffcf70; outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#trail{transition:none}}
+</style>
+<body data-static-preview="true">
+<div id="trail" class="done" aria-hidden="true">
+  <canvas width="112" height="40" aria-hidden="true"></canvas>
+  <span role="status" aria-atomic="true"></span>
+  <button type="button" hidden>پخش پیش‌نمایش</button>
+</div>
+<script>
+(() => {
+  const box = document.querySelector('#trail');
+  const status = box.querySelector('span'), demo = box.querySelector('button');
+  const ctx = box.querySelector('canvas').getContext('2d');
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  const ink = '#061329', gold = '#ffcf70', mint = '#57f5bf';
+  const colors = {x:ink,w:'#eefcff',b:'#89ddff',s:'#ee9565',
+    f:'#ffca86',t:'#098882',m:mint,g:gold,h:'#49263b',
+    a:'#a45639',r:'#ee6339',d:'#416193'};
+  const sprite = [
+    '.....ah..aa',
+    '...haaaaahhhh',
+    '..haahhhhhhhhh',
+    '..hhhhsfhffhh',
+    '..hhhsfffffff',
+    '..hhxxxxxfxxxx',
+    '..hsfxwbxxxwbx',
+    '..hsfxbxxfxbxx',
+    '...hsxxxxfxxxx',
+    '....sffffhhff',
+    '.rrr.wssffff',
+    'rgggrmmwwmt',
+    'rggrtmmgmmtt',
+    'rrgrtmmgmmxff',
+    'rggrtmmgmmx',
+    '.rrr.ddddd'
+  ];
+  function rect(x,y,w,h,c) {
+    ctx.fillStyle=c;
+    ctx.fillRect(x,y,w,h);
+  }
+  function draw(step=0, ready=false) {
+    ctx.clearRect(0,0,112,40);
+    const n=Math.floor(step), t=step-n, back=n>=4;
+    const x=Math.round(12+22*(4-Math.abs(4-step)));
+    const lift=Math.round(32*t*(1-t));
+    rect(12,33,88,1,'#366381');
+    for(let i=0;i<5;i++) {
+      const p=12+i*22, lit=ready || (back ? i>=8-n : i<=n);
+      ctx.beginPath();
+      ctx.arc(p,33.5,2.6,0,2*Math.PI);
+      ctx.shadowColor=mint;
+      ctx.shadowBlur=lit?5:0;
+      ctx.fillStyle=lit?mint:'#59809a';
+      ctx.fill();
+      ctx.shadowBlur=0;
+      if(!lit) rect(p-1,32,2,3,ink);
+    }
+    ctx.save();
+    ctx.translate(x,11-lift);
+    ctx.scale(back?-1:1,1);
+    ctx.translate(-6,0);
+    const stride=lift ? Math.round(3*Math.sin(t*Math.PI*3)) : 0;
+    for(const side of [-1,1]) {
+      const foot=5+side*(2+stride);
+      rect(foot,15,2,3,'#416193');
+      rect(foot,17,3,1,gold);
+    }
+    sprite.forEach((row,y)=>[...row].forEach((c,i)=>{
+      if(colors[c]) rect(i,y,1,1,colors[c]);
+    }));
+    rect(4,12,3,2,colors.t);
+    rect(4-stride,13,3,2,colors.m);
+    rect(6-stride,13,2,2,colors.f);
+    ctx.restore();
+  }
+  let frame, start, active=false;
+  function tick(now) {
+    draw((Math.max(0,now-start)/460)%8);
+    frame=requestAnimationFrame(tick);
+  }
+  function show(loading) {
+    active=loading;
+    cancelAnimationFrame(frame);
+    const hide=!loading && !demo;
+    box.classList.toggle('done',hide);
+    box.setAttribute('aria-hidden',String(hide));
+    status.textContent=loading?'در حال بارگذاری…':'آماده است';
+    if(!hide) draw(0,!loading);
+    if(loading && !quiet.matches) tick(start=performance.now());
+    if(demo) {
+      demo.hidden=loading && document.readyState!=='complete';
+      demo.textContent=loading?'پایان پیش‌نمایش':'پخش پیش‌نمایش';
+    }
+  }
+  quiet.addEventListener('change',()=>show(active));
+  if(demo) demo.onclick=()=>show(!active);
+  if(document.readyState==='complete') show(false);
+  else {
+    show(true);
+    window.addEventListener('load',()=>show(false),{once:true});
+  }
+})();
+</script>
+</body>
+</html>

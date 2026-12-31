@@ -1,4 +1,96 @@
 'use strict';
+(() => {
+  const box = document.getElementById('trail');
+  if (!box || document.readyState === 'complete') return;
+  const ctx = box.querySelector('canvas').getContext('2d');
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  const ink = '#061329', gold = '#ffcf70', mint = '#57f5bf';
+  const colors = {x:ink,w:'#eefcff',b:'#89ddff',s:'#ee9565',
+    f:'#ffca86',t:'#098882',m:mint,g:gold,h:'#49263b',
+    a:'#a45639',r:'#ee6339',d:'#416193'};
+  const sprite = [
+    '.....ah..aa',
+    '...haaaaahhhh',
+    '..haahhhhhhhhh',
+    '..hhhhsfhffhh',
+    '..hhhsfffffff',
+    '..hhxxxxxfxxxx',
+    '..hsfxwbxxxwbx',
+    '..hsfxbxxfxbxx',
+    '...hsxxxxfxxxx',
+    '....sffffhhff',
+    '.rrr.wssffff',
+    'rgggrmmwwmt',
+    'rggrtmmgmmtt',
+    'rrgrtmmgmmxff',
+    'rggrtmmgmmx',
+    '.rrr.ddddd'
+  ];
+  function rect(x,y,w,h,c) {
+    ctx.fillStyle=c;
+    ctx.fillRect(x,y,w,h);
+  }
+  function draw(step=0) {
+    ctx.clearRect(0,0,112,40);
+    const n=Math.floor(step), t=step-n, back=n>=4;
+    const x=Math.round(12+22*(4-Math.abs(4-step)));
+    const lift=Math.round(32*t*(1-t));
+    rect(12,33,88,1,'#366381');
+    for(let i=0;i<5;i++) {
+      const p=12+i*22, lit=(back ? i>=8-n : i<=n);
+      ctx.beginPath();
+      ctx.arc(p,33.5,2.6,0,2*Math.PI);
+      ctx.shadowColor=mint;
+      ctx.shadowBlur=lit?5:0;
+      ctx.fillStyle=lit?mint:'#59809a';
+      ctx.fill();
+      ctx.shadowBlur=0;
+      if(!lit) rect(p-1,32,2,3,ink);
+    }
+    ctx.save();
+    ctx.translate(x,11-lift);
+    ctx.scale(back?-1:1,1);
+    ctx.translate(-6,0);
+    const stride=lift ? Math.round(3*Math.sin(t*Math.PI*3)) : 0;
+    for(const side of [-1,1]) {
+      const foot=5+side*(2+stride);
+      rect(foot,15,2,3,'#416193');
+      rect(foot,17,3,1,gold);
+    }
+    sprite.forEach((row,y)=>[...row].forEach((c,i)=>{
+      if(colors[c]) rect(i,y,1,1,colors[c]);
+    }));
+    rect(4,12,3,2,colors.t);
+    rect(4-stride,13,3,2,colors.m);
+    rect(6-stride,13,2,2,colors.f);
+    ctx.restore();
+  }
+  let frame;
+  const start = performance.now();
+  function tick(now) {
+    draw((Math.max(0, now - start) / 460) % 8);
+    frame = requestAnimationFrame(tick);
+  }
+  function animate() {
+    cancelAnimationFrame(frame);
+    if (quiet.matches) draw();
+    else tick(performance.now());
+  }
+  function dismiss() {
+    cancelAnimationFrame(frame);
+    quiet.removeEventListener('change', animate);
+    box.setAttribute('aria-hidden', 'true');
+    box.classList.add('done');
+  }
+  window.addEventListener('load', dismiss, {once:true});
+  if (ctx) {
+    quiet.addEventListener('change', animate);
+    animate();
+  }
+  box.hidden = false;
+})();
+
+
 const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => [...root.querySelectorAll(s)];
 const csrf = () => $('input[name=csrfmiddlewaretoken]')?.value || document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=')[1];
