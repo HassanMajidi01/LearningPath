@@ -8,7 +8,9 @@
     <img class="globe" src="{% static 'earth.webp' %}" alt="" width="1448" height="1086" fetchpriority="high">
     <canvas class="orbit" data-map="{% static 'continents.svg' %}" aria-hidden="true"></canvas>
     <span class="book-light"></span>
-    <span class="instruments"></span>
+    <span class="instruments" aria-hidden="true"><canvas class="lab-motion"></canvas></span>
+    <span class="hero-page" aria-hidden="true"></span>
+    <span class="hero-book-hover" aria-hidden="true"></span>
   </a>
   <script src="{% static 'orbit.js' %}" defer></script>
 </section>
